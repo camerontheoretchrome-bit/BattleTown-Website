@@ -67,7 +67,7 @@ def asset(path):
         return path + "?v=" + hashlib.sha1(f.read()).hexdigest()[:8]
 
 
-JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/social-card.jpg","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":SAME_AS}</script>"""
+JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/social-card-bt.png","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":SAME_AS}</script>"""
 
 
 JSON_LD = JSON_LD.replace("SAME_AS", "[" + ",".join(f'"{s["url"]}"' for s in SOCIALS) + "]")
@@ -106,7 +106,7 @@ GOATCOUNTER_TAG = (f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goat
                    if GOATCOUNTER_CODE else "")
 
 
-def page(path, title, description, body, scripts=(), image="https://battletown.store/assets/img/social-card.jpg"):
+def page(path, title, description, body, scripts=(), image="https://battletown.store/assets/img/social-card-bt.png"):
     if path not in ("/404", "/store/thanks/"):
         PAGES.append(path)
     nav = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in NAV)
@@ -446,7 +446,7 @@ FAQ = [
     ("Which Minecraft do I need?", "Minecraft: Java Edition 26.3. Bedrock isn't supported."),
     ("Do I need mods?", "No. The BattleTown resource pack downloads when you join. Performance mods (Sodium, Lithium, Iris), Simple Voice Chat, and the Lunar, Feather and LabyMod clients are allowed. Mods that give an advantage are not."),
     ("Is it pay-to-win?", "No. Nothing in the store changes a fight. XP Boosts only speed up rank XP, and BattleBucks buy cosmetics and Maps."),
-    ("When can I play?", "The public alpha opens on 1 December 2026. <a href=\"/alpha.ics\">Add it to your calendar</a> (or <a href=\"https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=BattleTown%20public%20alpha&amp;dates=20261201T050000Z/20261201T070000Z&amp;details=Join%20at%20play.battletown.store%20(Minecraft%20Java%2026.3)&amp;location=play.battletown.store\">Google Calendar</a>) and join the Discord for news before then."),
+    ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
     ("Can I play with friends?", "Yes. Add friends with <code>/friends</code>, team up with <code>/party</code>, and queue together."),
     ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>."),
 ]
@@ -1186,7 +1186,7 @@ NOT_FOUND = """    <script>
 
 HOME = HOME + MAPS_SCRIPT
 LEADERBOARDS_BODY = LEADERBOARDS_BODY + MAPS_SCRIPT
-page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3. Join at play.battletown.store. Public alpha 1 December 2026.", HOME,
+page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3. Join at play.battletown.store. Public alpha — join now.", HOME,
      scripts=("/assets/js/stats.js",))
 page("/leaderboards/", "Leaderboards", "Live BattleTown leaderboards: Champions, Records and Builders, straight from the Hub.", LEADERBOARDS_BODY,
      scripts=("/assets/js/stats.js",))
