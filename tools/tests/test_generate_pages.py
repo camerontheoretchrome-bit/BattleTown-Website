@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 SITE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CARD = "https://battletown.store/assets/img/social-card-bt.png"
+SHARE = "https://battletown.store/assets/img/share/"
 
 
 def pages(root):
@@ -45,14 +45,22 @@ class GeneratePages(unittest.TestCase):
         self.assertEqual([], [p for p in sorted(live) if live[p] != self.made.get(p)],
                          "edit tools/generate-pages.py and run it, never the pages by hand")
 
-    def test_every_page_with_the_logo_card_describes_it(self):
-        with_card = {p: h for p, h in self.made.items() if 'property="og:image" content="%s"' % CARD in h}
-        self.assertGreaterEqual(len(with_card), 8)
-        for path, page in with_card.items():
-            for tag in ('"og:image:width" content="1200"', '"og:image:height" content="630"',
-                        '"og:image:type" content="image/png"', '"og:image:alt"',
-                        '"twitter:image" content="%s"' % CARD, '"twitter:image:alt"'):
+    def test_every_page_has_a_link_preview_card_that_exists(self):
+        """Each page points at its own card from tools/make-share-cards.py (or the brand card), and describes it."""
+        self.assertGreaterEqual(len(self.made), 20)
+        for path, page in self.made.items():
+            m = re.search(r'property="og:image" content="([^"]+)"', page)
+            self.assertIsNotNone(m, path)
+            url = m.group(1)
+            self.assertTrue(url.startswith(SHARE), path)
+            self.assertTrue(os.path.exists(os.path.join(SITE, "assets", "img", "share", url[len(SHARE):])), url)
+            for tag in ('"og:image:width" content="2400"', '"og:image:height" content="1260"',
+                        '"og:image:type" content="image/jpeg"', '"og:image:alt"',
+                        '"twitter:image" content="%s"' % url, '"twitter:image:alt"',
+                        '"twitter:card" content="summary_large_image"'):
                 self.assertIn(tag, page, path)
+        self.assertIn(SHARE + "home.jpg", self.made["index.html"])
+        self.assertIn(SHARE + "class-knight.jpg", self.made[os.path.join("classes", "knight", "index.html")])
 
     def test_home_page_does_not_announce_a_past_launch(self):
         home = self.made["index.html"]

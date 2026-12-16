@@ -1,0 +1,145 @@
+{
+ "raw": "~/Documents/Minecraft/BattleTown/BT-film-lab/stills-2026-12-16/raw",
+ "classes": {
+  "knight": {
+   "hero": "knight-slide",
+   "armor": "knight-armor",
+   "weapon": "knight-weapon-main",
+   "pad": "knight-pad"
+  },
+  "berserker": {
+   "hero": "berserker-slide",
+   "armor": "berserker-armor",
+   "weapon": "berserker-chest",
+   "pad": "berserker-pad"
+  },
+  "guardian": {
+   "hero": "guardian-slide",
+   "armor": "guardian-armor",
+   "weapon": "guardian-weapon-main",
+   "pad": "guardian-pad"
+  },
+  "ranger": {
+   "hero": "ranger-slide",
+   "armor": "ranger-armor",
+   "weapon": "ranger-weapon-main",
+   "pad": "ranger-pad"
+  },
+  "lancer": {
+   "hero": "lancer-slide",
+   "armor": "lancer-armor",
+   "weapon": "lancer-weapon-main",
+   "pad": "lancer-pad"
+  },
+  "poseidon": {
+   "hero": "poseidon-slide",
+   "armor": "poseidon-armor",
+   "weapon": "poseidon-chest",
+   "pad": "poseidon-pad"
+  },
+  "assassin": {
+   "hero": "assassin-slide",
+   "armor": "assassin-armor",
+   "weapon": "assassin-weapon-main",
+   "pad": "assassin-pad"
+  },
+  "duelist": {
+   "hero": "duelist-slide",
+   "armor": "duelist-armor",
+   "weapon": "duelist-chest",
+   "pad": "duelist-pad"
+  },
+  "frostborn": {
+   "hero": "frostborn-slide",
+   "armor": "frostborn-armor",
+   "weapon": "frostborn-weapon-main",
+   "pad": "frostborn-pad"
+  },
+  "alchemist": {
+   "hero": "alchemist-slide",
+   "armor": "alchemist-armor",
+   "weapon": "alchemist-weapon-main",
+   "pad": "alchemist-pad"
+  },
+  "stormcaller": {
+   "hero": "stormcaller-slide",
+   "armor": "stormcaller-armor",
+   "weapon": "stormcaller-weapon-off",
+   "pad": "stormcaller-pad"
+  },
+  "necromancer": {
+   "hero": "necromancer-slide",
+   "armor": "necromancer-armor",
+   "weapon": "necromancer-weapon-off",
+   "pad": "necromancer-pad"
+  },
+  "acrobat": {
+   "hero": "acrobat-slide",
+   "armor": "acrobat-armor",
+   "weapon": "acrobat-weapon-main",
+   "pad": "acrobat-pad"
+  },
+  "geomancer": {
+   "hero": "geomancer-slide",
+   "armor": "geomancer-armor",
+   "weapon": "geomancer-weapon-main",
+   "pad": "geomancer-pad"
+  },
+  "warden": {
+   "hero": "warden-slide",
+   "armor": "warden-armor",
+   "weapon": "warden-weapon-main",
+   "pad": "warden-pad"
+  },
+  "pyromancer": {
+   "hero": "pyromancer-slide",
+   "armor": "pyromancer-chest",
+   "weapon": "pyromancer-weapon-main",
+   "pad": "pyromancer-pad"
+  }
+ },
+ "maps": {
+  "castle": "m2-castle-mid",
+  "apocalypse": "m2-apocalypse-mid",
+  "skytemple": "m2-skytemple-mid",
+  "atlantis": "m2-atlantis-mid",
+  "volcano": "m2-volcano-mid",
+  "ice": "m2-ice-mid",
+  "oriental": "m2-oriental-mid",
+  "mesa": "m2-mesa-mid",
+  "fantasy": "m2-fantasy-mid",
+  "jungle": "m2-jungle-mid",
+  "nether": "m2-nether-mid",
+  "underwater": "m2-underwater-mid",
+  "end": "m2-end-mid",
+  "backrooms": "m2-backrooms-eye2"
+ },
+ "hub": {
+  "battle_plaza": "place-battle_plaza-high",
+  "champions": "place-champions-wide",
+  "warriors_hall": "hall-warriors-d1",
+  "mages_hall": "hall-mages-d2",
+  "sky_spirals": "spiral-out2",
+  "square": "place-hub-3",
+  "records": "place-records-deep",
+  "builders": "place-builders-deep",
+  "cosmetic_shop": {
+   "src": "place-hub-2",
+   "crop": [
+    0.36,
+    0.1,
+    0.6,
+    0.6
+   ]
+  },
+  "creative_shop": {
+   "src": "place-hub-4",
+   "crop": [
+    0.06,
+    0.1,
+    0.6,
+    0.6
+   ]
+  }
+ }
+}

@@ -17,6 +17,7 @@ with a content hash so visitors get changes straight away.
 """
 import hashlib
 import html
+import json
 import os
 import re
 
@@ -67,7 +68,7 @@ def asset(path):
         return path + "?v=" + hashlib.sha1(f.read()).hexdigest()[:8]
 
 
-JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/social-card-bt.png","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":SAME_AS}</script>"""
+JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/share/home.jpg","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":SAME_AS}</script>"""
 
 
 JSON_LD = JSON_LD.replace("SAME_AS", "[" + ",".join(f'"{s["url"]}"' for s in SOCIALS) + "]")
@@ -106,19 +107,24 @@ GOATCOUNTER_TAG = (f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goat
                    if GOATCOUNTER_CODE else "")
 
 
-SOCIAL_CARD = "https://battletown.store/assets/img/social-card-bt.png"
-# Size and alt text let Discord, X and others show the card at once.
-SOCIAL_CARD_OG = """
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="BattleTown BT logo">"""
-SOCIAL_CARD_TWITTER = f"""
-  <meta name="twitter:image" content="{SOCIAL_CARD}">
-  <meta name="twitter:image:alt" content="BattleTown BT logo">"""
+SOCIAL_CARD = "https://battletown.store/assets/img/share/home.jpg"
+# Every card is 2400x1260 (tools/make-share-cards.py). Size, type and alt text let Discord, X, iMessage and others
+# show the big card at once instead of a small thumbnail.
+def share_meta(image, alt):
+    if "/assets/img/share/" not in image:
+        return f"""
+  <meta name="twitter:image" content="{image}">"""
+    return f"""
+  <meta property="og:image:secure_url" content="{image}">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="{html.escape(alt)}">
+  <meta name="twitter:image" content="{image}">
+  <meta name="twitter:image:alt" content="{html.escape(alt)}">"""
 
 
-def page(path, title, description, body, scripts=(), image=SOCIAL_CARD):
+def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_alt="BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store"):
     if path not in ("/404", "/store/thanks/"):
         PAGES.append(path)
     nav = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in NAV)
@@ -135,10 +141,12 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD):
   <meta property="og:type" content="website">
   <meta property="og:title" content="{full_title}">
   <meta property="og:description" content="{html.escape(description)}">
-  <meta property="og:image" content="{image}">{SOCIAL_CARD_OG if image == SOCIAL_CARD else ""}
+  <meta property="og:image" content="{image}">{share_meta(image, image_alt)}
   <meta property="og:url" content="https://battletown.store{path}">
   <meta property="og:site_name" content="BattleTown">
-  <meta name="twitter:card" content="summary_large_image">{SOCIAL_CARD_TWITTER if image == SOCIAL_CARD else ""}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{full_title}">
+  <meta name="twitter:description" content="{html.escape(description)}">
   <link rel="canonical" href="https://battletown.store{path if path != '/404' else '/'}">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/img/icon-32.png" sizes="32x32">
@@ -346,6 +354,61 @@ def accent(card):
     return "#5FAE5D" if card["id"] == "ranger" else card["colour"]
 
 
+# ---------------------------------------------------------------- In-game photos (tools/grade-photos.py)
+PHOTO_DIR = os.path.join(SITE, "assets", "img", "photos")
+SHARE_DIR = os.path.join(SITE, "assets", "img", "share")
+
+
+def photo(group, name, thumb=False):
+    """URL of a graded in-game photo, or None when it has not been made yet (pages then fall back)."""
+    rel = f"/assets/img/photos/{group}/{name}{'-thumb' if thumb else ''}.webp"
+    return rel if os.path.exists(os.path.join(SITE, rel.lstrip("/"))) else None
+
+
+def srcset(group, name):
+    """A thumb (640w) and the full photo (1920w), so cards stay sharp on Retina without loading 1920 on phones."""
+    return f'src="{photo(group, name)}" srcset="{photo(group, name, True)} 640w, {photo(group, name)} 1920w"'
+
+
+def share(name):
+    """A page's link-preview card (tools/make-share-cards.py), or the brand card."""
+    rel = f"/assets/img/share/{name}.jpg"
+    return SITE_URL + (rel if os.path.exists(os.path.join(SITE, rel.lstrip("/"))) else "/assets/img/share/home.jpg")
+
+
+# The views of each class, in carousel order: (photo view, label). The shrine art (Cameron's own shot) comes last.
+CLASS_VIEWS = [("hero", "Up close"), ("armor", "Armour"), ("weapon", "Weapons"), ("pad", "Class pad")]
+
+
+def class_views(c):
+    """[(full URL, thumb URL, label, alt)] for one class: the in-game photos that exist, then its shrine art."""
+    out = []
+    for view, label in CLASS_VIEWS:
+        full = photo("classes", f"{c['id']}-{view}")
+        if full:
+            alt = {"hero": f"The {c['name']} armour stand up close in the {c['hall']}",
+                   "armor": f"The {c['name']}'s armour",
+                   "weapon": f"The {c['name']}'s weapons",
+                   "pad": f"The {c['name']} class pad and shrine in the {c['hall']}"}[view]
+            out.append((full, photo("classes", f"{c['id']}-{view}", True), label, alt))
+    out.append((f"/assets/img/classes/{c['id']}.webp", f"/assets/img/classes/{c['id']}-thumb.webp", "Shrine",
+                f"The {c['name']} shrine in the {c['hall']}"))
+    return out
+
+
+# Which photo goes where (each falls back to the older art when its photo has not been made).
+PAGE_ART = {
+    "modes": photo("maps", "fantasy") or "/assets/img/classes/knight.webp",
+    "maps": photo("maps", "atlantis") or "/assets/img/art/header.webp",
+    "leaderboards": photo("hub", "champions") or "/assets/img/classes/stormcaller.webp",
+}
+MODE_ART = {"Duel": "volcano", "Free For All": "fantasy", "Team Deathmatch": "castle", "Last Alive": "end"}
+PLACE_ART = {"Battle Plaza": "battle_plaza", "Warriors Hall": "warriors_hall", "Mages Hall": "mages_hall",
+             "Cosmetic Shop": "cosmetic_shop", "Creative Shop": "creative_shop", "Leaderboards": "champions",
+             "Sky Spirals": "sky_spirals"}
+CREATIVE_ART = photo("maps", "skytemple") or "/assets/img/classes/stormcaller.webp"
+
+
 def motto(card):
     return card["tagline"].capitalize()
 
@@ -369,8 +432,26 @@ def class_slides():
         supplies = "".join(f"<li>{html.escape(x)}</li>" for x in c["supplies"])
         abilities = "".join(
             f'<li><strong>{html.escape(n)}</strong><span>{html.escape(e)}</span></li>' for n, e in c["abilities"])
+        views = class_views(c)
+        # only the first class's first view loads with the page; classes.js fills in data-src as each class is shown
+        # the close-ups (armour, weapons, pad) are framed on the stand, so they sit in the right of the slide, clear of
+        # the text; the "Up close" shot and the shrine art are framed for the text already and fill it
+        def cls(v, label):
+            names = (["is-on"] if v == 0 else []) + (["is-side"] if label in ("Armour", "Weapons", "Class pad") else [])
+            return f' class="{" ".join(names)}"' if names else ""
+        media = "\n".join(
+            f'              <img {"src" if (i == 0 and v == 0) else "data-src"}="{full}" alt="{html.escape(alt)}"'
+            f'{cls(v, label)} width="1920" height="1080">'
+            for v, (full, _t, label, alt) in enumerate(views))
+        buttons = "".join(
+            f'<button type="button" aria-pressed="{"true" if v == 0 else "false"}" aria-label="{label}">'
+            f'<img data-src="{thumb}" alt="" width="640" height="360"><span>{label}</span></button>'
+            for v, (_f, thumb, label, _a) in enumerate(views))
         slides.append(f"""          <article class="class-slide{' is-active' if i == 0 else ''}" id="{c['id']}" data-id="{c['id']}" style="--accent: {accent(c)}">
-            <img src="/assets/img/classes/{c['id']}.webp" alt="The {c['name']} shrine in the {c['hall']}" loading="{'eager' if i == 0 else 'lazy'}" width="1600" height="900">
+            <div class="slide-media">
+{media}
+            </div>
+            <div class="slide-views" role="group" aria-label="Views of the {c['name']}">{buttons}</div>
             <div class="slide-text">
               <p class="slide-hall">{c['hall']} · {html.escape(c['role'])}</p>
               <h2 class="slide-name">{c['name']}</h2>
@@ -423,8 +504,10 @@ def mode_tiles(full):
     tiles = []
     for i, (name, icon, players, rules) in enumerate(MODES):
         items = "".join(f"<li>{html.escape(r)}</li>" for r in (rules if full else rules[:1]))
-        tiles.append(f"""          <article class="card mode-tile tilt reveal" style="--delay: {i * 0.08:.2f}s">
-            {icon}
+        art = photo("maps", MODE_ART.get(name, ""), True)
+        pic = f'<img class="mode-art" src="{art}" alt="" loading="lazy" width="640" height="360">' if art else ""
+        tiles.append(f"""          <article class="card mode-tile tilt reveal{' has-art' if art else ''}" style="--delay: {i * 0.08:.2f}s">
+            {pic}{icon}
             <p class="big">{players}</p>
             <h3>{name}</h3>
             <ul>{items}</ul>
@@ -466,10 +549,15 @@ FAQ = [
 
 def places():
     return "\n".join(
-        f"""          <article class="card place tilt reveal" style="--delay: {i * 0.05:.2f}s">
-            <h3>{name}</h3>
+        f"""          <article class="card place tilt reveal{' has-art' if photo('hub', PLACE_ART.get(name, ''), True) else ''}" style="--delay: {i * 0.05:.2f}s">
+            {place_pic(name)}<h3>{name}</h3>
             <p>{text}</p>
           </article>""" for i, (name, text) in enumerate(PLACES))
+
+
+def place_pic(name):
+    art = photo("hub", PLACE_ART.get(name, ""), True)
+    return f'<img class="place-art" src="{art}" alt="" loading="lazy" width="640" height="360">' if art else ""
 
 
 def features():
@@ -507,12 +595,17 @@ def faq():
 
 # ---------------------------------------------------------------- Home
 
-HERO_SLIDES = ["knight", "stormcaller", "alchemist", "pyromancer", "geomancer", "acrobat"]
+# Shrine art (Cameron's own shots) alternating with in-game stills of the Hub and the Maps.
+HERO_SLIDES = ["/assets/img/classes/knight.webp", photo("hub", "square"), photo("maps", "castle"),
+               "/assets/img/classes/stormcaller.webp", photo("hub", "warriors_hall"), photo("maps", "skytemple"),
+               "/assets/img/classes/pyromancer.webp", photo("hub", "sky_spirals"), photo("hub", "battle_plaza"),
+               "/assets/img/classes/acrobat.webp", photo("hub", "mages_hall"), photo("maps", "fantasy")]
+HERO_SLIDES = [u for u in HERO_SLIDES if u]
 # Only the first slide loads with the page; site.js fetches the rest once it has loaded.
 hero_imgs = "\n".join(
-    '          <img %s="/assets/img/classes/%s.webp" alt="" %s width="1600" height="900">'
-    % ("src" if i == 0 else "data-src", c, 'fetchpriority="high"' if i == 0 else "")
-    for i, c in enumerate(HERO_SLIDES))
+    '          <img %s="%s" alt="" %s width="1600" height="900">'
+    % ("src" if i == 0 else "data-src", u, 'fetchpriority="high"' if i == 0 else "")
+    for i, u in enumerate(HERO_SLIDES))
 
 TICKER_WORDS = ["16 classes", "4 game modes", "14 official Maps", "Build your own Map", "Earn royalties", "Rank 1 to 100",
                 "Duel", "Free For All", "Team Deathmatch", "Last Alive", "Java 26.3", "Public alpha live"]
@@ -608,7 +701,7 @@ HOME = f"""    <section class="hero">
     <section class="section">
       <div class="wrap split">
         <div class="art-frame tilt reveal">
-          <img src="/assets/img/classes/stormcaller.webp" alt="The Stormcaller shrine, built in BattleTown" loading="lazy" width="1600" height="900">
+          <img src="{CREATIVE_ART}" alt="A BattleTown arena from above" loading="lazy" width="1920" height="1080">
         </div>
         <div class="reveal" style="--delay: 0.1s">
           <span class="eyebrow">Creative Maps</span>
@@ -751,7 +844,7 @@ CLASSES_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Modes page
 
 MODES_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('/assets/img/classes/knight.webp')"></div>
+      <div class="page-head-art" style="background-image: url('{PAGE_ART["modes"]}')"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Game modes</span>
         <h1>Pick your fight</h1>
@@ -776,12 +869,21 @@ MODES_BODY = f"""    <section class="page-head">
 
 MAPS = ["Castle", "Apocalypse", "BackRooms", "Sky Temple", "Atlantis", "Volcano", "IceBound",
         "Oriental", "Mesa", "Fantasy", "Jungle", "Nether", "Aqua", "End"]
+# display name -> maps.yml id (the photo is assets/img/photos/maps/<id>.webp)
+MAP_IDS = {"Castle": "castle", "Apocalypse": "apocalypse", "BackRooms": "backrooms", "Sky Temple": "skytemple",
+           "Atlantis": "atlantis", "Volcano": "volcano", "IceBound": "ice", "Oriental": "oriental", "Mesa": "mesa",
+           "Fantasy": "fantasy", "Jungle": "jungle", "Nether": "nether", "Aqua": "underwater", "End": "end"}
 
 # (name, side in blocks, price)
 MAP_SIZES = [("Micro", 64, "$100,000"), ("Mini", 96, "$300,000"), ("Small", 144, "$1,000,000"),
              ("Medium", 216, "$5,000,000"), ("Large", 288, "$10,000,000"), ("Huge", 388, "$20,000,000")]
 
-map_items = "\n".join(f'          <li class="reveal" style="--delay: {i * 0.04:.2f}s">{m}</li>' for i, m in enumerate(MAPS))
+map_items = "\n".join(f'          <li class="reveal" style="--delay: {i * 0.04:.2f}s">{m}</li>' for i, m in enumerate(MAPS) if not photo("maps", MAP_IDS[m]))
+map_cards = "\n".join(
+    f'          <a class="map-card reveal" style="--delay: {(i % 3) * 0.06:.2f}s" href="{photo("maps", MAP_IDS[m])}" data-lightbox="maps">'
+    f'<img {srcset("maps", MAP_IDS[m])} sizes="(max-width: 700px) 100vw, 33vw" alt="The {m} Map" loading="lazy" width="1920" height="1080">'
+    f'<span>{m}</span></a>'
+    for i, m in enumerate(MAPS) if photo("maps", MAP_IDS[m]))
 size_items = "\n".join(
     f"""          <div class="size">
             <div class="size-block" style="--s: {round(30 + side * 0.42)}; --delay: {i * 0.12:.2f}s"></div>
@@ -790,7 +892,7 @@ size_items = "\n".join(
           </div>""" for i, (name, side, price) in enumerate(MAP_SIZES))
 
 MAPS_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('/assets/img/art/header.webp')"></div>
+      <div class="page-head-art" style="background-image: url('{PAGE_ART["maps"]}')"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Maps</span>
         <h1>The arenas</h1>
@@ -801,6 +903,9 @@ MAPS_BODY = f"""    <section class="page-head">
     <section class="section-tight">
       <div class="wrap">
         <h2 class="reveal">Official Maps</h2>
+        <div class="map-grid">
+{map_cards}
+        </div>
         <ul class="map-list">
 {map_items}
         </ul>
@@ -924,7 +1029,7 @@ SEARCH_FORM = """<form class="store-name-row player-search" data-player-search r
           </form>"""
 
 LEADERBOARDS_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('/assets/img/classes/stormcaller.webp')"></div>
+      <div class="page-head-art" style="background-image: url('{PAGE_ART["leaderboards"]}')"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Live from the Hub</span>
         <h1>Leaderboards</h1>
@@ -1001,11 +1106,17 @@ def class_page(i, c):
         for n, k in map(weapon_name, c["weapons"]))
     supplies = "".join(f"<li>{html.escape(x)}</li>" for x in c["supplies"])
     mates = [m for m in CARDS if m["hall"] == c["hall"] and m["id"] != c["id"]]
+    views = class_views(c)
+    gallery = "\n".join(
+        f'          <a class="shot reveal" style="--delay: {k * 0.06:.2f}s" href="{full}" data-lightbox="{c["id"]}">'
+        f'<img src="{thumb}" srcset="{thumb} 640w, {full} 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="{html.escape(alt)}" loading="lazy" width="1920" height="1080">'
+        f'<span>{label}</span></a>'
+        for k, (full, thumb, label, alt) in enumerate(views))
     mate_links = "".join(
         f'<a href="/classes/{m["id"]}/" style="--pick: {accent(m)}"><img src="/assets/img/classes/{m["id"]}-thumb.webp" alt="" loading="lazy" width="480" height="270"><span>{m["name"]}</span></a>'
         for m in mates)
     return f"""    <section class="class-hero" style="--accent: {accent(c)}">
-      <img class="class-hero-img" src="/assets/img/classes/{c['id']}.webp" alt="The {c['name']} shrine in the {c['hall']}" width="1600" height="900" fetchpriority="high">
+      <img class="class-hero-img" src="{views[0][0]}" alt="{html.escape(views[0][3])}" width="1920" height="1080" fetchpriority="high">
       <div class="wrap class-hero-text reveal">
         <p class="slide-hall">{c['hall']} · {html.escape(c['role'])}</p>
         <h1 class="slide-name">{c['name']}</h1>
@@ -1030,6 +1141,12 @@ def class_page(i, c):
               <button class="btn btn-ghost" type="button" data-copy="https://battletown.store/classes/{c['id']}/">Copy link</button>
             </div>
           </div>
+        </div>
+
+        <h2 class="reveal" style="margin-top: 48px">Up close</h2>
+        <p class="lead reveal" style="margin-top: 0">The {c['name']}'s armour, weapons and class pad, as they stand in the {c['hall']}.</p>
+        <div class="gallery">
+{gallery}
         </div>
 
         <h2 class="reveal" style="margin-top: 48px">More in the {c['hall']}</h2>
@@ -1201,25 +1318,48 @@ LEADERBOARDS_BODY = LEADERBOARDS_BODY + MAPS_SCRIPT
 page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3. Join at play.battletown.store. Public alpha — join now.", HOME,
      scripts=("/assets/js/stats.js",))
 page("/leaderboards/", "Leaderboards", "Live BattleTown leaderboards: Champions, Records and Builders, straight from the Hub.", LEADERBOARDS_BODY,
-     scripts=("/assets/js/stats.js",))
+     scripts=("/assets/js/stats.js",), image=share("leaderboards"), image_alt="BattleTown leaderboards")
 page("/player/", "Player", "A BattleTown player's profile: rank, wins, kills, best classes and leaderboard places.", PLAYER_BODY,
      scripts=("/assets/js/stats.js",))
 for _i, _c in enumerate(CARDS):
     page(f"/classes/{_c['id']}/", _c["name"],
          f"{_c['name']}, {_c['role']} in BattleTown's {_c['hall']}: {_c['tagline'].capitalize()}. "
          + " ".join(f"{n}: {e}" for n, e in _c["abilities"]),
-         class_page(_i, _c), image=f"https://battletown.store/assets/img/classes/{_c['id']}.webp")
+         class_page(_i, _c), image=share(f"class-{_c['id']}"), image_alt=f"The {_c['name']}, {_c['role']} in BattleTown's {_c['hall']}")
 write_calendar()
 
 page("/classes/", "Classes", "All 16 BattleTown classes, from Acrobat to Warden.", CLASSES_BODY, scripts=("/assets/js/classes.js",),
-     image="https://battletown.store/assets/img/classes/knight.webp")
-page("/modes/", "Game modes", "BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive.", MODES_BODY)
-page("/maps/", "Maps", "BattleTown's official Maps, and how to build your own Map and get it into public matches.", MAPS_BODY)
+     image=share("classes"), image_alt="BattleTown's 16 classes")
+page("/modes/", "Game modes", "BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive.", MODES_BODY,
+     image=share("modes"), image_alt="BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive")
+page("/maps/", "Maps", "BattleTown's official Maps, and how to build your own Map and get it into public matches.", MAPS_BODY,
+     image=share("maps"), image_alt="BattleTown's official Maps")
 page("/store/", "Store", "The BattleTown store: BattleBucks, XP Boosts, Class Collections and bundles, with checkout by Tebex.", STORE_BODY, scripts=("/assets/js/store.js",),
-     image="https://battletown.store/assets/img/art/cat-collections.webp")
+     image=share("store"), image_alt="The BattleTown store")
 page("/store/thanks/", "Thank you", "Thanks for supporting BattleTown. Your purchase is on its way to your account.", THANKS_BODY)
 page("/rules/", "Rules & Terms", "BattleTown Server Rules, Terms of Service and Privacy Policy.", RULES_BODY)
 page("/404", "Page not found", "This page doesn't exist. Head back to BattleTown: class-based PvP for Minecraft Java.", NOT_FOUND)
+# What tools/make-share-cards.py draws: each card names its photo by (group, name) as tools/photo-picks.json does,
+# so the card script can build from the full-size raw shot. Kept in tools/, not served.
+SHARE_SPEC = {
+    "classes": [{"id": c["id"], "name": c["name"], "hall": c["hall"], "role": c["role"], "tagline": c["tagline"],
+                 "accent": c["colour"], "photo": ["classes", f"{c['id']}-hero"]} for c in CARDS],
+    "pages": [
+        {"name": "classes", "title": "16 CLASSES", "line": "Warriors Hall and Mages Hall. Pick your fighter.",
+         "photo": ["hub", "warriors_hall"], "accent": "#F5B82E"},
+        {"name": "modes", "title": "GAME MODES", "line": "Duel · Free For All · Team Deathmatch · Last Alive",
+         "photo": ["maps", "fantasy"], "accent": "#F5B82E"},
+        {"name": "maps", "title": "THE MAPS", "line": "Official arenas, plus Maps built by players",
+         "photo": ["maps", "atlantis"], "accent": "#3FB6E0"},
+        {"name": "store", "title": "THE STORE", "line": "BattleBucks, XP Boosts and Class Collections",
+         "photo": ["hub", "square"], "accent": "#C77DFF"},
+        {"name": "leaderboards", "title": "LEADERBOARDS", "line": "Champions, Records and Builders, live",
+         "photo": ["hub", "champions"], "accent": "#F5B82E"},
+    ],
+}
+with open(os.path.join(SITE, "tools", "share-cards.json"), "w") as f:
+    json.dump(SHARE_SPEC, f, indent=1)
+
 with open(os.path.join(SITE, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for path in PAGES:

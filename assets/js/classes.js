@@ -17,6 +17,51 @@
   var picks = Array.prototype.slice.call(showcase.querySelectorAll(".picker a"));
   var stage = showcase.querySelector(".stage");
   var index = 0;
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var VIEW_MS = 4500;
+  var timer = null;
+  var pausedUntil = 0;
+
+  // Each class slide holds several views (up close, armour, weapons, class pad, shrine). Their pictures load only when
+  // the class is shown (data-src), and they crossfade on their own until the visitor picks one.
+  function load(slide) {
+    if (!slide) {
+      return;
+    }
+    Array.prototype.forEach.call(slide.querySelectorAll("img[data-src]"), function (img) {
+      img.src = img.getAttribute("data-src");
+      img.removeAttribute("data-src");
+    });
+  }
+
+  function setView(slide, v) {
+    var imgs = slide.querySelectorAll(".slide-media img");
+    var buttons = slide.querySelectorAll(".slide-views button");
+    if (!imgs.length) {
+      return;
+    }
+    v = (v + imgs.length) % imgs.length;
+    Array.prototype.forEach.call(imgs, function (img, i) { img.classList.toggle("is-on", i === v); });
+    Array.prototype.forEach.call(buttons, function (b, i) { b.setAttribute("aria-pressed", i === v ? "true" : "false"); });
+    slide.dataset.view = v;
+  }
+
+  function tick() {
+    if (calm || document.hidden || Date.now() < pausedUntil || stage.matches(":hover")) {
+      return;
+    }
+    var slide = slides[index];
+    setView(slide, (+slide.dataset.view || 0) + 1);
+  }
+
+  slides.forEach(function (slide) {
+    Array.prototype.forEach.call(slide.querySelectorAll(".slide-views button"), function (b, i) {
+      b.addEventListener("click", function () {
+        setView(slide, i);
+        pausedUntil = Date.now() + 15000;   // the visitor chose a view: let them look
+      });
+    });
+  });
 
   function show(next, fromHash) {
     index = (next + slides.length) % slides.length;
@@ -32,6 +77,15 @@
 
     var slide = slides[index];
     showcase.style.setProperty("--accent", slide.style.getPropertyValue("--accent"));
+    load(slide);
+    setView(slide, 0);
+    // the neighbours' first pictures, so the arrows feel instant
+    [slides[(index + 1) % slides.length], slides[(index - 1 + slides.length) % slides.length]].forEach(function (n) {
+      var first = n.querySelector(".slide-media img[data-src]");
+      if (first) { first.src = first.getAttribute("data-src"); first.removeAttribute("data-src"); }
+    });
+    if (timer) { clearInterval(timer); }
+    timer = setInterval(tick, VIEW_MS);
 
     if (!fromHash && history.replaceState) {
       history.replaceState(null, "", "#" + slide.dataset.id);

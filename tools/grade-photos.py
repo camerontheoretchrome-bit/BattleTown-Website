@@ -1,0 +1,99 @@
+"""Builds the website's in-game photos from the stills shoot.
+
+    python3 tools/grade-photos.py
+
+tools/photo-picks.json names, for every slot on the site, which raw still fills it. The raw stills (3200x1800 PNG,
+shaders on, HUD hidden) come from BattleTown-HQ/film-lab/stills.py and stay outside this repo (see "raw" in the picks
+file). Each pick is graded with a gentler version of tools/grade-art.py's cinematic pass (the shader already did the
+lighting) and saved as WebP:
+
+  assets/img/photos/classes/<class>-<view>.webp   1920x1080, and -thumb 640x360   views: hero armor weapon pad
+  assets/img/photos/maps/<map>.webp               1920x1080, and -thumb 640x360
+  assets/img/photos/hub/<place>.webp              1920x1080, and -thumb 640x360
+
+A pick may be "name" or {"src": "name", "crop": [x, y, w, h] (fractions of the frame, kept 16:9), "accent": "#hex"}.
+Re-run after changing a pick, then run tools/generate-pages.py and tools/make-share-cards.py.
+"""
+import importlib.util
+import json
+import os
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(SITE, "assets", "img", "photos")
+PICKS = os.path.join(SITE, "tools", "photo-picks.json")
+
+spec = importlib.util.spec_from_file_location("ga", os.path.join(SITE, "tools", "grade-art.py"))
+ga = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ga)
+
+LUM = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+
+
+def grade(im, accent, sat=1.12, leak=0.2, lift=1.04):
+    """grade-art.py's pass with softer saturation and light leak: contrast curve, split tone, bloom, leak, vignette."""
+    a = np.asarray(im).astype(np.float32) / 255
+    h, w, _ = a.shape
+    a = np.clip(a * lift + 0.008, 0, 1)
+    s = a * a * (3 - 2 * a)
+    a = a * 0.65 + s * 0.35
+    lum = (a @ LUM)[..., None]
+    a = lum + (a - lum) * sat
+    a += (1 - lum) * np.array([-0.012, 0.008, 0.03], dtype=np.float32)
+    a += lum * np.array([0.04, 0.02, -0.025], dtype=np.float32)
+    a = np.clip(a, 0, 1)
+    lum = (a @ LUM)[..., None]
+    bright = np.clip((lum - 0.6) / 0.4, 0, 1) * a
+    b8 = Image.fromarray((bright * 255).astype(np.uint8))
+    glow = (np.asarray(b8.filter(ImageFilter.GaussianBlur(w / 160))).astype(np.float32) * 0.45
+            + np.asarray(b8.filter(ImageFilter.GaussianBlur(w / 40))).astype(np.float32) * 0.55) / 255
+    a = 1 - (1 - a) * (1 - np.clip(glow, 0, 1))
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    if accent:
+        lk = np.exp(-(((xx - w * 0.5) / (w * 0.45)) ** 2 + ((yy + h * 0.1) / (h * 0.6)) ** 2))[..., None]
+        a = 1 - (1 - a) * (1 - lk * ga.hex_rgb(accent) * leak)
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)[..., None]
+    a *= 1 - 0.42 * np.clip(r - 0.4, 0, 1) ** 1.4
+    out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    return out.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+
+
+def load(raw, pick):
+    p = pick if isinstance(pick, dict) else {"src": pick}
+    im = Image.open(os.path.join(raw, p["src"] + ".png")).convert("RGB")
+    if "crop" in p:
+        x, y, w, h = p["crop"]
+        im = im.crop((round(x * im.width), round(y * im.height), round((x + w) * im.width), round((y + h) * im.height)))
+    return ga.crop_to(im, 1920, 1080), p.get("accent")
+
+
+def export(im, folder, name):
+    os.makedirs(os.path.join(OUT, folder), exist_ok=True)
+    im.save(os.path.join(OUT, folder, name + ".webp"), quality=82, method=6)
+    im.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-thumb.webp"), quality=78, method=6)
+
+
+def main():
+    picks = json.load(open(PICKS))
+    raw = os.path.expanduser(picks["raw"])
+    accents = {k: v[1] for k, v in ga.PICKS.items()}
+    done = 0
+    for cid, views in picks.get("classes", {}).items():
+        for view, pick in views.items():
+            im, accent = load(raw, pick)
+            export(grade(im, accent or accents.get(cid)), "classes", f"{cid}-{view}")
+            done += 1
+        print("graded", cid, ", ".join(views))
+    for group in ("maps", "hub"):
+        for name, pick in picks.get(group, {}).items():
+            im, accent = load(raw, pick)
+            export(grade(im, accent, sat=1.1, leak=0.12 if accent else 0), group, name)
+            done += 1
+            print("graded", group, name)
+    print(done, "photos")
+
+
+if __name__ == "__main__":
+    main()

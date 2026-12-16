@@ -1,0 +1,248 @@
+{
+ "classes": [
+  {
+   "id": "knight",
+   "name": "Knight",
+   "hall": "Warriors Hall",
+   "role": "Frontline Leader",
+   "tagline": "LEAD THE CHARGE",
+   "accent": "#55FFFF",
+   "photo": [
+    "classes",
+    "knight-hero"
+   ]
+  },
+  {
+   "id": "berserker",
+   "name": "Berserker",
+   "hall": "Warriors Hall",
+   "role": "All-Out Attacker",
+   "tagline": "GIVE IN TO FURY",
+   "accent": "#FF3B3B",
+   "photo": [
+    "classes",
+    "berserker-hero"
+   ]
+  },
+  {
+   "id": "guardian",
+   "name": "Guardian",
+   "hall": "Warriors Hall",
+   "role": "Human Shield",
+   "tagline": "HOLD THE LINE",
+   "accent": "#B87333",
+   "photo": [
+    "classes",
+    "guardian-hero"
+   ]
+  },
+  {
+   "id": "ranger",
+   "name": "Ranger",
+   "hall": "Warriors Hall",
+   "role": "Long-Range Shooter",
+   "tagline": "OWN THE DISTANCE",
+   "accent": "#4FA347",
+   "photo": [
+    "classes",
+    "ranger-hero"
+   ]
+  },
+  {
+   "id": "lancer",
+   "name": "Lancer",
+   "hall": "Warriors Hall",
+   "role": "Reach Fighter",
+   "tagline": "CONTROL THE DISTANCE",
+   "accent": "#D3D47B",
+   "photo": [
+    "classes",
+    "lancer-hero"
+   ]
+  },
+  {
+   "id": "duelist",
+   "name": "Duelist",
+   "hall": "Warriors Hall",
+   "role": "Feint & Punish",
+   "tagline": "TIMING IS EVERYTHING",
+   "accent": "#FFFFFF",
+   "photo": [
+    "classes",
+    "duelist-hero"
+   ]
+  },
+  {
+   "id": "assassin",
+   "name": "Assassin",
+   "hall": "Warriors Hall",
+   "role": "Sneak & Strike",
+   "tagline": "STRIKE FROM THE SHADOWS",
+   "accent": "#C77DFF",
+   "photo": [
+    "classes",
+    "assassin-hero"
+   ]
+  },
+  {
+   "id": "poseidon",
+   "name": "Poseidon",
+   "hall": "Warriors Hall",
+   "role": "Water Commander",
+   "tagline": "COMMAND THE TIDE",
+   "accent": "#39C6A3",
+   "photo": [
+    "classes",
+    "poseidon-hero"
+   ]
+  },
+  {
+   "id": "warden",
+   "name": "Warden",
+   "hall": "Mages Hall",
+   "role": "Ability Breaker",
+   "tagline": "SET THE RULES",
+   "accent": "#C9812E",
+   "photo": [
+    "classes",
+    "warden-hero"
+   ]
+  },
+  {
+   "id": "frostborn",
+   "name": "Frostborn",
+   "hall": "Mages Hall",
+   "role": "Field Freezer",
+   "tagline": "FREEZE THE FIELD",
+   "accent": "#7FD4F5",
+   "photo": [
+    "classes",
+    "frostborn-hero"
+   ]
+  },
+  {
+   "id": "pyromancer",
+   "name": "Pyromancer",
+   "hall": "Mages Hall",
+   "role": "Fire Starter",
+   "tagline": "LET IT BURN",
+   "accent": "#FF8C42",
+   "photo": [
+    "classes",
+    "pyromancer-hero"
+   ]
+  },
+  {
+   "id": "alchemist",
+   "name": "Alchemist",
+   "hall": "Mages Hall",
+   "role": "Potion Master",
+   "tagline": "BREW CHAOS",
+   "accent": "#9ACD32",
+   "photo": [
+    "classes",
+    "alchemist-hero"
+   ]
+  },
+  {
+   "id": "stormcaller",
+   "name": "Stormcaller",
+   "hall": "Mages Hall",
+   "role": "Lightning Bringer",
+   "tagline": "CALL THE STORM",
+   "accent": "#5C7CFA",
+   "photo": [
+    "classes",
+    "stormcaller-hero"
+   ]
+  },
+  {
+   "id": "necromancer",
+   "name": "Necromancer",
+   "hall": "Mages Hall",
+   "role": "Soul Collector",
+   "tagline": "RISE AGAIN",
+   "accent": "#9AE69A",
+   "photo": [
+    "classes",
+    "necromancer-hero"
+   ]
+  },
+  {
+   "id": "geomancer",
+   "name": "Geomancer",
+   "hall": "Mages Hall",
+   "role": "Ground Shaper",
+   "tagline": "SHAPE THE LAND",
+   "accent": "#A855F7",
+   "photo": [
+    "classes",
+    "geomancer-hero"
+   ]
+  },
+  {
+   "id": "acrobat",
+   "name": "Acrobat",
+   "hall": "Mages Hall",
+   "role": "Sky Dancer",
+   "tagline": "OWN THE AIR",
+   "accent": "#E0499E",
+   "photo": [
+    "classes",
+    "acrobat-hero"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "classes",
+   "title": "16 CLASSES",
+   "line": "Warriors Hall and Mages Hall. Pick your fighter.",
+   "photo": [
+    "hub",
+    "warriors_hall"
+   ],
+   "accent": "#F5B82E"
+  },
+  {
+   "name": "modes",
+   "title": "GAME MODES",
+   "line": "Duel \u00b7 Free For All \u00b7 Team Deathmatch \u00b7 Last Alive",
+   "photo": [
+    "maps",
+    "fantasy"
+   ],
+   "accent": "#F5B82E"
+  },
+  {
+   "name": "maps",
+   "title": "THE MAPS",
+   "line": "Official arenas, plus Maps built by players",
+   "photo": [
+    "maps",
+    "atlantis"
+   ],
+   "accent": "#3FB6E0"
+  },
+  {
+   "name": "store",
+   "title": "THE STORE",
+   "line": "BattleBucks, XP Boosts and Class Collections",
+   "photo": [
+    "hub",
+    "square"
+   ],
+   "accent": "#C77DFF"
+  },
+  {
+   "name": "leaderboards",
+   "title": "LEADERBOARDS",
+   "line": "Champions, Records and Builders, live",
+   "photo": [
+    "hub",
+    "champions"
+   ],
+   "accent": "#F5B82E"
+  }
+ ]
+}

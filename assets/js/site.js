@@ -565,3 +565,69 @@
     });
   }
 })();
+
+// Lightbox: a link with data-lightbox="group" opens its picture full screen; arrows and keys step through its group.
+(function () {
+  "use strict";
+  var links = document.querySelectorAll("a[data-lightbox]");
+  if (!links.length) {
+    return;
+  }
+  var box = null, group = [], at = 0, lastFocus = null;
+
+  function render() {
+    var a = group[at];
+    var img = box.querySelector("img");
+    img.src = a.getAttribute("href");
+    img.alt = (a.querySelector("img") || {}).alt || "";
+    box.querySelector("p").textContent = (a.querySelector("span") || {}).textContent || "";
+  }
+
+  function close() {
+    if (!box) { return; }
+    box.classList.remove("is-open");
+    var b = box; box = null;
+    setTimeout(function () { b.remove(); }, 250);
+    document.documentElement.style.overflow = "";
+    if (lastFocus) { lastFocus.focus(); }
+  }
+
+  function step(d) { at = (at + d + group.length) % group.length; render(); }
+
+  function open(a) {
+    lastFocus = a;
+    group = Array.prototype.slice.call(document.querySelectorAll('a[data-lightbox="' + a.getAttribute("data-lightbox") + '"]'));
+    at = group.indexOf(a);
+    box = document.createElement("div");
+    box.className = "lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.innerHTML = '<figure style="margin:0;text-align:center"><img alt=""><p></p></figure>' +
+      '<button class="lb-close" type="button" aria-label="Close">×</button>' +
+      (group.length > 1 ? '<button class="lb-prev" type="button" aria-label="Previous">‹</button><button class="lb-next" type="button" aria-label="Next">›</button>' : "");
+    document.body.appendChild(box);
+    render();
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(function () { box.classList.add("is-open"); });
+    box.addEventListener("click", function (e) {
+      if (e.target.closest(".lb-prev")) { step(-1); }
+      else if (e.target.closest(".lb-next")) { step(1); }
+      else if (!e.target.closest("img")) { close(); }
+    });
+    box.querySelector(".lb-close").focus();
+  }
+
+  Array.prototype.forEach.call(links, function (a) {
+    a.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) { return; }
+      e.preventDefault();
+      open(a);
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!box) { return; }
+    if (e.key === "Escape") { close(); }
+    if (e.key === "ArrowRight") { step(1); e.stopPropagation(); }
+    if (e.key === "ArrowLeft") { step(-1); e.stopPropagation(); }
+  }, true);
+})();
