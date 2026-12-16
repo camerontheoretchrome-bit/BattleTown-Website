@@ -613,7 +613,9 @@ def places():
 
 def place_pic(name):
     art = photo("hub", PLACE_ART.get(name, ""), True)
-    return f'<img class="place-art" src="{art}" alt="" loading="lazy" width="640" height="360">' if art else ""
+    full = art.replace("-thumb", "") if art else ""
+    return (f'<img class="place-art" src="{art}" srcset="{art} 640w, {full} 1920w" sizes="(max-width: 700px) 100vw, 620px" '
+            f'alt="" loading="lazy" width="640" height="360">') if art else ""
 
 
 def features():
@@ -738,7 +740,8 @@ HOME = f"""    <section class="hero">
       </div>
     </section>
 
-    <section class="section">
+    <section class="section band">
+      <div class="band-art" style="{bg(photo("hub", "battle_plaza"))}"></div>
       <div class="wrap">
         <div class="section-head center reveal">
           <span class="eyebrow">Game modes</span>
@@ -821,7 +824,8 @@ HOME = f"""    <section class="hero">
       </div>
     </section>
 
-    <section class="section">
+    <section class="section band">
+      <div class="band-art" style="{bg(photo("maps", "oriental"))}"></div>
       <div class="wrap">
         <div class="section-head center reveal">
           <span class="eyebrow">Always something to chase</span>

@@ -215,7 +215,9 @@
       if (!doc) {
         return;
       }
-      var matches = (doc.recentMatches || []).slice(0, Number(box.getAttribute("data-recent-matches")) || 6);
+      var week = Date.now() - 7 * 864e5;   // older games read as "nobody plays": the section hides instead
+      var matches = (doc.recentMatches || []).filter(function (m) { return !m.endedAt || m.endedAt >= week; })
+        .slice(0, Number(box.getAttribute("data-recent-matches")) || 6);
       var list = box.querySelector("ol");
       list.innerHTML = "";
       box.hidden = !matches.length;
@@ -293,12 +295,12 @@
       }
       box.innerHTML = "";
       [
-        [summary.players, "player", "players"],
-        [summary.kills, "kill", "kills"],
-        [summary.communityMaps, "Community Map", "Community Maps"]
+        [summary.players, "player", "players", 50],
+        [summary.kills, "kill", "kills", 500],
+        [summary.communityMaps, "Community Map", "Community Maps", 3]
       ].forEach(function (item) {
-        if (!item[0]) {
-          return; // Before launch a zero reads as empty; leave it out.
+        if (!item[0] || item[0] < item[3]) {
+          return; // A small total reads as "empty server": each shows once it passes its floor.
         }
         var pill = el("span", "pill");
         pill.appendChild(el("strong", "", number(item[0])));
@@ -322,6 +324,13 @@
     [1, 0, 2].forEach(function (i) {
       var row = rows[i];
       if (!row) {
+        var open = el("a", "podium-step podium-open place-" + (i + 1));
+        open.href = "/#join";
+        open.appendChild(el("span", "podium-ghost", "?"));
+        open.appendChild(el("span", "podium-rank", "#" + (i + 1)));
+        open.appendChild(el("strong", "podium-name", "This spot is open"));
+        open.appendChild(el("span", "podium-value", "Play to claim it"));
+        wrap.appendChild(open);
         return;
       }
       var step = el(row.profile ? "a" : "div", "podium-step place-" + row.rank);
