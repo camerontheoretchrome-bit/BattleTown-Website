@@ -471,9 +471,9 @@ def motto(card):
 def class_tiles():
     tiles = []
     for c in CARDS:
-        tiles.append(f"""          <a class="class-tile" href="/classes/#{c['id']}" style="--accent: {accent(c)}">
+        tiles.append(f"""          <a class="class-tile tilt" href="/classes/#{c['id']}" style="--accent: {accent(c)}" draggable="false">
             <img src="/assets/img/photos/classes/{c['id']}-tile.webp" srcset="/assets/img/photos/classes/{c['id']}-tile-sm.webp 360w, /assets/img/photos/classes/{c['id']}-tile.webp 720w" sizes="290px" alt="" loading="lazy" width="720" height="960">
-            <span class="tile-text"><span class="tile-hall">{c['hall']}</span><span class="tile-name">{c['name']}</span><span class="tile-motto">{html.escape(c['tagline'])}</span></span>
+            <span class="tile-text"><span class="tile-hall">{c['hall']}</span><span class="tile-name">{c['name']}</span><span class="tile-motto">{html.escape(c['tagline'])}</span><span class="tile-cta">Meet the {c['name']} <span aria-hidden="true">→</span></span></span>
           </a>""")
     return "\n".join(tiles)
 
@@ -710,11 +710,11 @@ HOME = f"""    <section class="hero">
 {hero_imgs}
       </div>
       <canvas class="embers" aria-hidden="true"></canvas>
-      <div class="wrap">
+      <div class="wrap hero-content">
         <div class="hero-logo-wrap">
           <picture>
-            <source srcset="/assets/img/logo-1024.webp" type="image/webp">
-            <img class="hero-logo" src="/assets/img/logo-512.png" alt="BattleTown crowned BT logo" width="400" height="400" fetchpriority="high">
+            <source srcset="/assets/img/logo-1024-clear.webp" type="image/webp">
+            <img class="hero-logo" src="/assets/img/logo-512-clear.png" alt="BattleTown crowned BT logo" width="400" height="400" fetchpriority="high">
           </picture>
         </div>
         <h1>BattleTown</h1>
@@ -768,8 +768,12 @@ HOME = f"""    <section class="hero">
           <h2>16 classes. One crown.</h2>
           <p class="lead">Eight Warriors &amp; Hunters. Eight Mages &amp; Specialists. Each class has its own weapons, armour and two abilities. Step on a class pad in the Warriors Hall or the Mages Hall and fight your way.</p>
         </div>
-        <div class="rail reveal">
+        <div class="rail-wrap reveal">
+          <button class="rail-btn rail-prev" type="button" aria-label="Previous classes" disabled></button>
+          <div class="rail" data-rail>
 {class_tiles()}
+          </div>
+          <button class="rail-btn rail-next" type="button" aria-label="More classes"></button>
         </div>
         <div class="btn-row" style="justify-content: flex-start; margin-top: 8px">
           <a class="btn btn-ghost" href="/classes/">Meet every class</a>

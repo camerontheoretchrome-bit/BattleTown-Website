@@ -700,3 +700,431 @@
     }
   }
 })();
+
+// Motion: the interactive layer. Every effect checks reduced motion and pointer type, and none blocks content.
+(function () {
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // ---------------------------------------------------------------- Count-up numbers
+  // .feature .big with digits counts up the first time it shows: "16", "$1,000", "1 → 100".
+  function countUp(el) {
+    var text = el.textContent;
+    var m = text.match(/^(.*?)([\d,]+)(\D*)$/);
+    if (!m || reduce) { return; }
+    var end = parseInt(m[2].replace(/,/g, ""), 10);
+    if (!end || end < 2) { return; }
+    var comma = m[2].indexOf(",") >= 0;
+    var t0 = null;
+    var fmt = function (n) { return comma ? n.toLocaleString("en-US") : String(n); };
+    el.textContent = m[1] + fmt(0) + m[3];
+    requestAnimationFrame(function step(t) {
+      t0 = t0 || t;
+      var k = Math.min(1, (t - t0) / 1300);
+      var e = 1 - Math.pow(1 - k, 4);
+      el.textContent = m[1] + fmt(Math.round(end * e)) + m[3];
+      if (k < 1) { requestAnimationFrame(step); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    var counter = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { countUp(e.target); counter.unobserve(e.target); }
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll(".feature .big, .mode-tile .big").forEach(function (el) { counter.observe(el); });
+  }
+
+  // ---------------------------------------------------------------- Class rail: arrows and drag
+  document.querySelectorAll("[data-rail]").forEach(function (rail) {
+    var wrap = rail.parentNode;
+    var prev = wrap.querySelector(".rail-prev");
+    var next = wrap.querySelector(".rail-next");
+    var update = function () {
+      var max = rail.scrollWidth - rail.clientWidth - 4;
+      if (prev) { prev.disabled = rail.scrollLeft <= 4; }
+      if (next) { next.disabled = rail.scrollLeft >= max; }
+      wrap.classList.toggle("at-start", rail.scrollLeft <= 4);
+      wrap.classList.toggle("at-end", rail.scrollLeft >= max);
+    };
+    var page = function (dir) {
+      rail.scrollBy({ left: dir * rail.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
+    };
+    if (prev) { prev.addEventListener("click", function () { page(-1); }); }
+    if (next) { next.addEventListener("click", function () { page(1); }); }
+    rail.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+
+    if (!fine) { return; }
+    var down = false, moved = 0, startX = 0, startLeft = 0, lastX = 0, vel = 0, lastT = 0;
+    rail.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) { return; }
+      down = true; moved = 0; startX = lastX = e.clientX; startLeft = rail.scrollLeft; vel = 0; lastT = performance.now();
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!down) { return; }
+      var dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved > 6) {
+        rail.classList.add("is-dragging");
+        rail.scrollLeft = startLeft - dx;
+        var now = performance.now();
+        vel = (e.clientX - lastX) / Math.max(1, now - lastT);
+        lastX = e.clientX; lastT = now;
+      }
+    });
+    window.addEventListener("pointerup", function () {
+      if (!down) { return; }
+      down = false;
+      if (moved > 6) {
+        // A flick carries on a little, then snapping takes over again.
+        rail.scrollBy({ left: -vel * 260, behavior: "smooth" });
+        setTimeout(function () { rail.classList.remove("is-dragging"); }, 380);
+      }
+    });
+    rail.addEventListener("click", function (e) {
+      if (moved > 6) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  });
+
+  if (reduce) {
+    return; // everything below is pure motion
+  }
+
+  // ---------------------------------------------------------------- Pixel block break on buttons
+  // Clicking a button knocks loose a handful of little blocks that tumble and fall, like breaking one in game.
+  var PALETTES = {
+    gold: ["#ffe9a8", "#ffd45c", "#f5b82e", "#c98a12", "#8a5a12"],
+    discord: ["#c9d0ff", "#8c9bff", "#5865f2", "#3c45a5"]
+  };
+  function breakBlocks(x, y, palette) {
+    for (var i = 0; i < 14; i++) {
+      var b = document.createElement("span");
+      var size = 5 + Math.round(Math.random() * 5);
+      b.className = "block-bit";
+      b.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + size + "px;height:" + size + "px;background:" +
+        palette[i % palette.length] + ";";
+      document.body.appendChild(b);
+      var vx = (Math.random() - 0.5) * 220;
+      var vy = -120 - Math.random() * 160;
+      var spin = (Math.random() - 0.5) * 540;
+      var frames = [];
+      for (var f = 0; f <= 10; f++) {
+        var t = f / 10 * 0.9;
+        frames.push({
+          transform: "translate(" + (vx * t - size / 2).toFixed(1) + "px," + (vy * t + 520 * t * t - size / 2).toFixed(1) + "px) rotate(" + (spin * t).toFixed(0) + "deg)",
+          opacity: f < 7 ? 1 : 1 - (f - 6) / 4
+        });
+      }
+      b.animate(frames, { duration: 900, easing: "linear" }).onfinish = (function (el) { return function () { el.remove(); }; })(b);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest(".btn, .nav-cta, .rail-btn");
+    if (!btn) { return; }
+    var x = e.clientX, y = e.clientY;
+    if (!x && !y) { var r = btn.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    breakBlocks(x, y, btn.classList.contains("btn-discord") ? PALETTES.discord : PALETTES.gold);
+  });
+
+  // ---------------------------------------------------------------- Ticker follows the scroll
+  // Scrolling speeds the ticker up; scrolling back up runs it backwards for a moment.
+  var track = document.querySelector(".ticker-track");
+  var tickerAnim = track && track.getAnimations ? track.getAnimations()[0] : null;
+  var lastY = window.scrollY, boost = 0;
+
+  // ---------------------------------------------------------------- Hero depth and exit
+  var hero = document.querySelector(".hero");
+  var px = 0, py = 0, tx = 0, ty = 0;
+  if (hero && fine) {
+    hero.addEventListener("pointermove", function (e) {
+      tx = e.clientX / window.innerWidth - 0.5;
+      ty = e.clientY / window.innerHeight - 0.5;
+    });
+    hero.addEventListener("pointerleave", function () { tx = 0; ty = 0; });
+  }
+
+  // ---------------------------------------------------------------- The block grid lights up under the cursor
+  var cx = -999, cy = -999, gx = -999, gy = -999, light = null;
+  if (fine) {
+    light = document.createElement("div");
+    light.className = "grid-light";
+    light.setAttribute("aria-hidden", "true");
+    document.body.appendChild(light);
+    window.addEventListener("pointermove", function (e) { cx = e.clientX; cy = e.clientY; if (gx < -900) { gx = cx; gy = cy; } }, { passive: true });
+    document.addEventListener("pointerleave", function () { cx = cy = -999; });
+  }
+
+  // ---------------------------------------------------------------- Magnetic buttons
+  if (fine) {
+    document.querySelectorAll(".btn").forEach(function (btn) {
+      btn.addEventListener("pointermove", function (e) {
+        var r = btn.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        btn.style.setProperty("--mgx", (dx * 10).toFixed(1) + "px");
+        btn.style.setProperty("--mgy", (dy * 8).toFixed(1) + "px");
+      });
+      btn.addEventListener("pointerleave", function () {
+        btn.style.setProperty("--mgx", "0px");
+        btn.style.setProperty("--mgy", "0px");
+      });
+    });
+  }
+
+  // One frame loop drives the smooth (eased) values. It writes a value only when it has moved, and only to the
+  // element that uses it, so an idle page does no style work.
+  var last = {};
+  function put(el, name, value) {
+    var key = name + (el === hero ? "h" : "l");
+    if (last[key] !== value) { last[key] = value; el.style.setProperty(name, value); }
+  }
+  function frame() {
+    var y = window.scrollY;
+    var dy = y - lastY;
+    lastY = y;
+    if (tickerAnim) {
+      boost += (dy * 0.06 - boost) * 0.08;
+      var rate = 1 + boost;
+      if (Math.abs(rate) < 0.25) { rate = rate < 0 ? -0.25 : 0.25; }
+      rate = Math.round(Math.max(-6, Math.min(8, rate)) * 20) / 20;
+      if (tickerAnim.playbackRate !== rate) { tickerAnim.playbackRate = rate; }
+    }
+    if (hero) {
+      px += (tx - px) * 0.06;
+      py += (ty - py) * 0.06;
+      var h = hero.offsetHeight || 1;
+      var exit = Math.min(1, Math.max(0, y / h));
+      if (exit < 1 || last["--exith"] !== "1.000") {
+        put(hero, "--px", px.toFixed(3));
+        put(hero, "--py", py.toFixed(3));
+        put(hero, "--exit", exit.toFixed(3));
+      }
+    }
+    if (light && cx > -900) {
+      gx += (cx - gx) * 0.18;
+      gy += (cy - gy) * 0.18;
+      put(light, "--gx", Math.round(gx) + "px");
+      put(light, "--gy", Math.round(gy) + "px");
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// The Blockling: an opt-in mini game. A tiny crowned block sleeps in a bed in the corner. Click the bed and it wakes,
+// follows your cursor and collects BattleBucks; dodge the TNT. Click the bed again (or press Esc) and it goes home to
+// sleep. Asleep it costs nothing: no loop runs. Awake it is one small sprite and at most five pickups, never in the
+// way of a click (pointer-events: none).
+(function () {
+  "use strict";
+  var store = window.localStorage, session = window.sessionStorage;
+  function get(s, k) { try { return s.getItem(k); } catch (e) { return null; } }
+  function set(s, k, v) { try { s.setItem(k, v); } catch (e) { /* storage blocked: the game just won't remember */ } }
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var R = function (x, y, w, h, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>'; };
+  var SPRITE = '<svg viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">' +
+    R(2, 1, 1, 2, "#ffd45c") + R(5, 0, 2, 3, "#ffd45c") + R(9, 1, 1, 2, "#ffd45c") + R(2, 3, 8, 1, "#ffd45c") + R(5, 3, 2, 1, "#e0313a") +
+    R(1, 4, 10, 8, "#f5b82e") + R(1, 4, 10, 1, "#ffe9a8") + R(1, 5, 1, 6, "#ffd45c") + R(10, 4, 1, 8, "#c98a12") + R(1, 11, 10, 1, "#8a5a12") +
+    '<g class="bl-eyes">' + R(3, 6, 2, 2, "#1a1206") + R(7, 6, 2, 2, "#1a1206") + R(3, 6, 1, 1, "#fff") + R(7, 6, 1, 1, "#fff") + '</g>' +
+    R(2, 8, 1, 1, "#ff9a6a") + R(9, 8, 1, 1, "#ff9a6a") + R(5, 9, 2, 1, "#8a5a12") + '</svg>';
+  var BED = '<svg viewBox="0 0 20 14" shape-rendering="crispEdges" aria-hidden="true">' +
+    R(0, 2, 2, 10, "#7a4a22") + R(0, 2, 2, 1, "#9a6232") + R(18, 6, 2, 6, "#7a4a22") + R(18, 6, 2, 1, "#9a6232") +
+    R(2, 8, 16, 2, "#ececec") + R(2, 10, 16, 1, "#5b3518") + R(0, 12, 2, 2, "#5b3518") + R(18, 12, 2, 2, "#5b3518") +
+    R(2, 6, 5, 2, "#ffffff") +
+    '<g class="bl-sleeper">' + R(3, 3, 5, 4, "#f5b82e") + R(3, 3, 5, 1, "#ffe9a8") + R(3, 2, 5, 1, "#ffd45c") + R(3, 1, 1, 1, "#ffd45c") +
+    R(5, 0, 1, 2, "#ffd45c") + R(7, 1, 1, 1, "#ffd45c") + R(5, 2, 1, 1, "#e0313a") + R(4, 5, 1, 1, "#1a1206") + R(6, 5, 1, 1, "#1a1206") + '</g>' +
+    R(8, 6, 10, 3, "#c62f3a") + R(8, 6, 10, 1, "#e0484f") + '</svg>';
+
+  var bed = document.createElement("button");
+  bed.type = "button";
+  bed.className = "bl-bed";
+  bed.innerHTML = BED + '<span class="bl-z" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="bl-tip">Wake me up!</span>';
+  var hud = document.createElement("div");
+  hud.className = "bl-hud";
+  hud.setAttribute("aria-live", "polite");
+  hud.innerHTML = '<b class="bl-score">$0</b><i class="bl-combo"></i><small class="bl-best"></small>';
+  var buddy = document.createElement("div");
+  buddy.className = "bl-buddy";
+  buddy.setAttribute("aria-hidden", "true");
+  buddy.innerHTML = '<div class="bl-body">' + SPRITE + '</div>';
+  document.body.appendChild(bed);
+  document.body.appendChild(hud);
+  document.body.appendChild(buddy);
+  var body = buddy.firstChild;
+  var scoreEl = hud.querySelector(".bl-score"), comboEl = hud.querySelector(".bl-combo"), bestEl = hud.querySelector(".bl-best");
+
+  var awake = false, going = false, running = false;
+  var x = 0, y = 0, tx = window.innerWidth * 0.7, ty = window.innerHeight * 0.6, face = 1, lastT = 0;
+  var score = parseInt(get(session, "bt-blockling-score"), 10) || 0;
+  var best = parseInt(get(store, "bt-blockling-best"), 10) || 0;
+  var combo = 0, lastPick = 0, nextCoin = 0, nextTnt = 0;
+  var items = [];
+
+  function label() {
+    bed.setAttribute("aria-pressed", awake ? "true" : "false");
+    bed.setAttribute("aria-label", awake ? "Put the Blockling to bed (stops the mini game)" : "Wake the Blockling: a mini game that follows your cursor");
+    bed.title = awake ? "Put me to bed (Esc)" : "Wake the Blockling";
+  }
+  function showScore() {
+    scoreEl.textContent = "$" + score;
+    comboEl.textContent = combo > 1 ? "×" + combo : "";
+    bestEl.textContent = "Best $" + best;
+  }
+  function bedPoint() {
+    var r = bed.getBoundingClientRect();
+    return { x: r.left + r.width * 0.32, y: r.top + r.height * 0.3 };
+  }
+  function pop(px, py, text, cls) {
+    var p = document.createElement("span");
+    p.className = "bl-pop " + (cls || "");
+    p.textContent = text;
+    p.style.left = px + "px";
+    p.style.top = py + "px";
+    document.body.appendChild(p);
+    p.animate([{ transform: "translate(-50%,-50%)", opacity: 1 }, { transform: "translate(-50%,-160%)", opacity: 0 }],
+      { duration: 800, easing: "cubic-bezier(.16,1,.3,1)" }).onfinish = function () { p.remove(); };
+  }
+  function spawn(kind) {
+    var el = document.createElement("span");
+    el.className = "bl-item bl-" + kind;
+    if (kind === "tnt") { el.innerHTML = "<b>TNT</b>"; }
+    var w = window.innerWidth, h = window.innerHeight, ix, iy, tries = 0;
+    do {
+      ix = 40 + Math.random() * (w - 80);
+      iy = 100 + Math.random() * (h - 180);
+      tries++;
+    } while (tries < 8 && Math.hypot(ix - x, iy - y) < 160);
+    el.style.left = ix + "px";
+    el.style.top = iy + "px";
+    document.body.appendChild(el);
+    items.push({ el: el, kind: kind, x: ix, y: iy, born: performance.now(), life: kind === "tnt" ? 6500 : 9000 });
+  }
+  function clearItems() {
+    items.forEach(function (it) { it.el.remove(); });
+    items = [];
+  }
+  function boom(it) {
+    for (var i = 0; i < 10; i++) {
+      var b = document.createElement("span");
+      b.className = "bl-bit";
+      b.style.left = it.x + "px";
+      b.style.top = it.y + "px";
+      b.style.background = ["#e0313a", "#ffd45c", "#3a3a3a", "#f5f5f5"][i % 4];
+      document.body.appendChild(b);
+      var a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 60;
+      b.animate([{ transform: "translate(-50%,-50%)", opacity: 1 },
+        { transform: "translate(" + (Math.cos(a) * d - 4) + "px," + (Math.sin(a) * d - 4) + "px) rotate(" + (Math.random() * 300) + "deg)", opacity: 0 }],
+        { duration: 650, easing: "cubic-bezier(.16,1,.3,1)" }).onfinish = (function (n) { return function () { n.remove(); }; })(b);
+    }
+    var lost = Math.min(score, 5);
+    score -= lost;
+    combo = 0;
+    pop(it.x, it.y - 10, lost ? "BOOM! −$" + lost : "BOOM!", "is-boom");
+    var dx = x - it.x || 1, dy = y - it.y || 1, n = Math.hypot(dx, dy);
+    x += dx / n * 70; y += dy / n * 70;
+    if (!reduce) { buddy.classList.remove("is-hit"); void buddy.offsetWidth; buddy.classList.add("is-hit"); }
+  }
+
+  function loop(t) {
+    if (!running) { return; }
+    var dt = Math.min(50, t - (lastT || t));
+    lastT = t;
+    var gx = tx, gy = ty;
+    if (going) { var bp = bedPoint(); gx = bp.x; gy = bp.y; }
+    var k = 1 - Math.exp(-dt * (going ? 0.008 : 0.0055));
+    var dx = gx - x, dy = gy - y;
+    x += dx * k; y += dy * k;
+    if (dx > 3) { face = 1; } else if (dx < -3) { face = -1; }
+    var speed = Math.hypot(dx, dy) * k;
+    var hop = speed > 0.4 && !reduce ? Math.abs(Math.sin(t * 0.018)) * 6 : 0;
+    var squash = speed > 0.4 && !reduce ? 1 + Math.sin(t * 0.036) * 0.06 : 1;
+    buddy.style.transform = "translate3d(" + x.toFixed(1) + "px," + (y - hop).toFixed(1) + "px,0)";
+    body.style.transform = "scale(" + (face * (2 - squash)).toFixed(3) + "," + squash.toFixed(3) + ")";
+
+    if (going) {
+      if (Math.hypot(dx, dy) < 10) { tuckIn(); }
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    if (t > nextCoin && items.filter(function (i) { return i.kind !== "tnt"; }).length < 4) {
+      spawn(Math.random() < 0.12 ? "gem" : "coin");
+      nextCoin = t + 1400 + Math.random() * 1800;
+    }
+    if (t > nextTnt) {
+      if (nextTnt) { spawn("tnt"); }
+      nextTnt = t + 14000 + Math.random() * 9000;
+    }
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i], age = t - it.born;
+      if (Math.hypot(it.x - x, it.y - y) < (it.kind === "tnt" ? 26 : 24)) {
+        it.el.remove();
+        items.splice(i, 1);
+        if (it.kind === "tnt") {
+          boom(it);
+        } else {
+          combo = t - lastPick < 1800 ? Math.min(5, combo + 1) : 1;
+          lastPick = t;
+          var gain = (it.kind === "gem" ? 5 : 1) * combo;
+          score += gain;
+          pop(it.x, it.y, "+$" + gain + (combo > 1 ? " ×" + combo : ""), it.kind === "gem" ? "is-gem" : "");
+        }
+        if (score > best) { best = score; set(store, "bt-blockling-best", String(best)); }
+        set(session, "bt-blockling-score", String(score));
+        showScore();
+      } else if (age > it.life) {
+        it.el.remove();
+        items.splice(i, 1);
+      } else if (age > it.life - 2000 && !it.fading) {
+        it.fading = true;
+        it.el.classList.add("is-fading");
+      }
+    }
+    if (combo > 1 && t - lastPick > 1800) { combo = 0; showScore(); }
+    requestAnimationFrame(loop);
+  }
+
+  function wake(silent) {
+    awake = true; going = false;
+    var bp = bedPoint();
+    x = bp.x; y = bp.y;
+    document.documentElement.classList.add("bl-awake");
+    buddy.classList.add("is-on");
+    if (!silent) { set(store, "bt-blockling", "1"); }
+    set(store, "bt-blockling-met", "1");
+    nextCoin = 0; nextTnt = 0; combo = 0;
+    showScore();
+    label();
+    if (!running) { running = true; lastT = 0; requestAnimationFrame(loop); }
+  }
+  function sleep() {
+    awake = false; going = true;
+    clearItems();
+    set(store, "bt-blockling", "0");
+    label();
+  }
+  function tuckIn() {
+    going = false; running = false;
+    buddy.classList.remove("is-on");
+    document.documentElement.classList.remove("bl-awake");
+    combo = 0;
+  }
+
+  bed.addEventListener("click", function () { if (awake) { sleep(); } else { wake(); } });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && awake) { sleep(); } });
+  window.addEventListener("pointermove", function (e) { tx = e.clientX + 22; ty = e.clientY + 26; }, { passive: true });
+  window.addEventListener("pointerdown", function (e) { tx = e.clientX + 22; ty = e.clientY + 26; }, { passive: true });
+
+  label();
+  showScore();
+  if (get(store, "bt-blockling") === "1") {
+    wake(true);
+  } else if (!get(store, "bt-blockling-met")) {
+    // A first-time visitor hears about it once, a few seconds in.
+    setTimeout(function () { if (!awake) { bed.classList.add("show-tip"); setTimeout(function () { bed.classList.remove("show-tip"); }, 5000); } }, 4500);
+  }
+})();
