@@ -106,7 +106,19 @@ GOATCOUNTER_TAG = (f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goat
                    if GOATCOUNTER_CODE else "")
 
 
-def page(path, title, description, body, scripts=(), image="https://battletown.store/assets/img/social-card-bt.png"):
+SOCIAL_CARD = "https://battletown.store/assets/img/social-card-bt.png"
+# Size and alt text let Discord, X and others show the card at once.
+SOCIAL_CARD_OG = """
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="BattleTown BT logo">"""
+SOCIAL_CARD_TWITTER = f"""
+  <meta name="twitter:image" content="{SOCIAL_CARD}">
+  <meta name="twitter:image:alt" content="BattleTown BT logo">"""
+
+
+def page(path, title, description, body, scripts=(), image=SOCIAL_CARD):
     if path not in ("/404", "/store/thanks/"):
         PAGES.append(path)
     nav = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in NAV)
@@ -123,10 +135,10 @@ def page(path, title, description, body, scripts=(), image="https://battletown.s
   <meta property="og:type" content="website">
   <meta property="og:title" content="{full_title}">
   <meta property="og:description" content="{html.escape(description)}">
-  <meta property="og:image" content="{image}">
+  <meta property="og:image" content="{image}">{SOCIAL_CARD_OG if image == SOCIAL_CARD else ""}
   <meta property="og:url" content="https://battletown.store{path}">
   <meta property="og:site_name" content="BattleTown">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="summary_large_image">{SOCIAL_CARD_TWITTER if image == SOCIAL_CARD else ""}
   <link rel="canonical" href="https://battletown.store{path if path != '/404' else '/'}">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/img/icon-32.png" sizes="32x32">
@@ -503,7 +515,7 @@ hero_imgs = "\n".join(
     for i, c in enumerate(HERO_SLIDES))
 
 TICKER_WORDS = ["16 classes", "4 game modes", "14 official Maps", "Build your own Map", "Earn royalties", "Rank 1 to 100",
-                "Duel", "Free For All", "Team Deathmatch", "Last Alive", "Java 26.3", "Public alpha 1 December"]
+                "Duel", "Free For All", "Team Deathmatch", "Last Alive", "Java 26.3", "Public alpha live"]
 ticker = "".join(f"<span>{w}</span>" for w in TICKER_WORDS * 2)
 
 HOME = f"""    <section class="hero">
@@ -525,7 +537,7 @@ HOME = f"""    <section class="hero">
 
         <div class="live-row">
           <span class="pill" data-server-status><span class="dot"></span><span class="status-text">Checking server…</span></span>
-          <a class="pill pill-link" href="/alpha.ics" data-countdown="{ALPHA_START}" title="Add the launch to your calendar"><span class="countdown-label">Public alpha in</span> <span class="countdown"></span></a>
+          <a class="pill pill-link" href="#join" data-countdown="{ALPHA_START}" title="How to join"><span class="countdown-label">Public alpha in</span> <span class="countdown"></span></a>
           <span class="pill">Minecraft <strong>Java 26.3</strong></span>
         </div>
         <div class="live-row live-summary" data-live-summary hidden></div>
