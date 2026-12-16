@@ -143,5 +143,26 @@
    ],
    "accent": "#5BE37D"
   }
+ },
+ "tiles": {
+  "knight": "knight-hero2",
+  "berserker": "berserker-hero2",
+  "guardian": {
+   "src": "guardian-slide",
+   "cx": 0.68
+  },
+  "ranger": "ranger-hero2",
+  "lancer": "lancer-hero2",
+  "duelist": "duelist-hero2",
+  "assassin": "assassin-hero2",
+  "poseidon": "poseidon-armor",
+  "frostborn": "frostborn-hero2",
+  "pyromancer": "pyromancer-hero2",
+  "alchemist": "alchemist-hero2",
+  "stormcaller": "stormcaller-hero2",
+  "necromancer": "necromancer-hero2",
+  "geomancer": "geomancer-hero2",
+  "acrobat": "acrobat-hero2",
+  "warden": "warden-hero2"
  }
 }

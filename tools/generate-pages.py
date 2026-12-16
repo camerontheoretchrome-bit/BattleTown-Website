@@ -10,6 +10,7 @@ what the game says. Run this again whenever one of these changes:
 
   RulesDocuments.java  the Rules, Terms and Privacy text (/rules)
   ClassCards.java      every class card: motto, role, weapons, abilities, hall
+                       (read from class-facts.json instead when it exists; see CLASS_FACTS_CANDIDATES)
   classes.yml          max health (the live server config)
 
 It also writes sitemap.xml and robots.txt, and stamps every CSS/JS link
@@ -255,7 +256,15 @@ CARD_NUMBERS = {
     "combustion": ("pyromancer", ["combustion", "damage", "amount"], 4.4),
     "thrust": ("lancer", ["counterthrust", "damage"], 4.0),
     "thrust_counter": ("lancer", ["counterthrust", "counter-damage"], 6.5),
+    "meteor": ("acrobat", ["meteor-strike", "primary", "fixed-bonus-damage"], 2.0),
+    "vanish": ("assassin", ["vanish", "duration-seconds"], 6.0),
 }
+CARD_SECONDS = {"vanish"}  # durations: printed as seconds, no damage dial (AbilityNumbers.seconds)
+
+
+def _seconds(value):
+    number = ("%.1f" % max(0.0, value)).rstrip("0").rstrip(".")
+    return "1 second" if number == "1" else number + " seconds"
 
 
 def _hearts(hp):
@@ -281,7 +290,8 @@ def fill_card_numbers(text):
         node = classes[cls]["abilities"]
         for part in path:
             node = node.get(part) if isinstance(node, dict) else None
-        return _hearts((default if node is None else float(node)) * dial)
+        value = default if node is None else float(node)
+        return _seconds(value) if key in CARD_SECONDS else _hearts(value * dial)
 
     return re.sub(r"\{([a-z_]+)\}", one, text)
 
@@ -333,7 +343,31 @@ def java_string(s):
     return s.replace('\\"', '"').replace("\\\\", "\\")
 
 
-CARDS = parse_class_cards()
+# class-facts.json, exported by the plugin (./gradlew classFacts -PclassFactsOut=...), is the one source of
+# class text with live numbers already filled in. Used when present: $BT_CLASS_FACTS, then tools/class-facts.json,
+# then the plugin's build/class-facts.json. Without it, the ClassCards.java parse above is used as before.
+CLASS_FACTS_CANDIDATES = [os.environ.get("BT_CLASS_FACTS"),
+                          os.path.join(SITE, "tools", "class-facts.json"),
+                          os.path.expanduser("~/Documents/BattleTown-Plugin/build/class-facts.json")]
+# The site's class order (as ClassCards.java lists them); unknown ids go last in export order.
+CARD_ORDER = ["knight", "berserker", "guardian", "ranger", "lancer", "duelist", "assassin", "poseidon",
+              "warden", "frostborn", "pyromancer", "alchemist", "stormcaller", "necromancer", "geomancer", "acrobat"]
+
+
+def load_class_facts():
+    path = next((p for p in CLASS_FACTS_CANDIDATES if p and os.path.isfile(p)), None)
+    if not path:
+        return None
+    facts = json.load(open(path))["classes"]
+    rank = {cid: i for i, cid in enumerate(CARD_ORDER)}
+    facts.sort(key=lambda c: rank.get(c["id"], len(CARD_ORDER)))
+    return [{"id": c["id"], "name": c["name"], "tagline": c["motto"], "role": c["role"],
+             "playstyle": c["playstyle"], "weapons": c["weapons"], "supplies": c["supplies"],
+             "abilities": [(a["name"], a["text"]) for a in c["abilities"]],
+             "colour": c["colour"].upper(), "hall": c["hall"]} for c in facts]
+
+
+CARDS = load_class_facts() or parse_class_cards()
 HEARTS = parse_hearts()
 assert len(CARDS) == 16, len(CARDS)
 
@@ -417,7 +451,7 @@ def class_tiles():
     tiles = []
     for c in CARDS:
         tiles.append(f"""          <a class="class-tile" href="/classes/#{c['id']}" style="--accent: {accent(c)}">
-            <img src="/assets/img/classes/{c['id']}-thumb.webp" alt="" loading="lazy" width="480" height="270">
+            <img src="/assets/img/photos/classes/{c['id']}-tile.webp" srcset="/assets/img/photos/classes/{c['id']}-tile-sm.webp 360w, /assets/img/photos/classes/{c['id']}-tile.webp 720w" sizes="290px" alt="" loading="lazy" width="720" height="960">
             <span class="tile-text"><span class="tile-hall">{c['hall']}</span><span class="tile-name">{c['name']}</span><span class="tile-motto">{html.escape(c['tagline'])}</span></span>
           </a>""")
     return "\n".join(tiles)

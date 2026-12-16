@@ -10,8 +10,11 @@ lighting) and saved as WebP:
   assets/img/photos/classes/<class>-<view>.webp   1920x1080, and -thumb 640x360   views: hero armor weapon pad
   assets/img/photos/maps/<map>.webp               1920x1080, and -thumb 640x360
   assets/img/photos/hub/<place>.webp              1920x1080, and -thumb 640x360
+  assets/img/photos/classes/<class>-tile.webp     720x960 portrait, and -tile-sm 360x480   (home page class carousel)
 
 A pick may be "name" or {"src": "name", "crop": [x, y, w, h] (fractions of the frame, kept 16:9), "accent": "#hex"}.
+A "tiles" pick is "name" or {"src": "name", "cx": 0.5, "zoom": 1.0}: a 3:4 cut of the full frame height (divided by
+zoom), centred on cx. Keep the figure's head and weapon in the top two thirds: the tile's name and motto cover the rest.
 Re-run after changing a pick, then run tools/generate-pages.py and tools/make-share-cards.py.
 """
 import importlib.util
@@ -75,6 +78,24 @@ def export(im, folder, name):
     im.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-thumb.webp"), quality=78, method=6)
 
 
+def tile(raw, pick):
+    p = pick if isinstance(pick, dict) else {"src": pick}
+    im = Image.open(os.path.join(raw, p["src"] + ".png")).convert("RGB")
+    h = round(im.height / p.get("zoom", 1.0))
+    w = h * 3 // 4
+    cx = round(p.get("cx", 0.5) * im.width)
+    x = min(max(cx - w // 2, 0), im.width - w)
+    y = round(p.get("cy", 0.5) * im.height - h / 2)
+    y = min(max(y, 0), im.height - h)
+    return im.crop((x, y, x + w, y + h)).resize((1080, 1440), Image.LANCZOS), p.get("accent")
+
+
+def export_tile(im, name):
+    im = im.resize((720, 960), Image.LANCZOS)
+    im.save(os.path.join(OUT, "classes", name + "-tile.webp"), quality=80, method=6)
+    im.resize((360, 480), Image.LANCZOS).save(os.path.join(OUT, "classes", name + "-tile-sm.webp"), quality=78, method=6)
+
+
 def main():
     picks = json.load(open(PICKS))
     raw = os.path.expanduser(picks["raw"])
@@ -86,6 +107,11 @@ def main():
             export(grade(im, accent or accents.get(cid)), "classes", f"{cid}-{view}")
             done += 1
         print("graded", cid, ", ".join(views))
+    for cid, pick in picks.get("tiles", {}).items():
+        im, accent = tile(raw, pick)
+        export_tile(grade(im, accent or accents.get(cid)), cid)
+        done += 1
+        print("graded tile", cid)
     for group in ("maps", "hub"):
         for name, pick in picks.get(group, {}).items():
             im, accent = load(raw, pick)
