@@ -289,6 +289,10 @@
     // The later slides load only after the page has, to keep the first paint quick.
     function loadRest() {
       images.forEach(function (img) {
+        if (img.dataset.srcset) {
+          img.srcset = img.dataset.srcset;
+          img.removeAttribute("data-srcset");
+        }
         if (img.dataset.src) {
           img.src = img.dataset.src;
           img.removeAttribute("data-src");

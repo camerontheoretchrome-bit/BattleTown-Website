@@ -8,6 +8,7 @@ file). Each pick is graded with a gentler version of tools/grade-art.py's cinema
 lighting) and saved as WebP:
 
   assets/img/photos/classes/<class>-<view>.webp   1920x1080, and -thumb 640x360   views: hero armor weapon pad
+  (every 1920 photo also gets -xl 2560x1440 when its still or crop is at least 2560 wide: Retina, phones, lightbox)
   assets/img/photos/maps/<map>.webp               1920x1080, and -thumb 640x360
   assets/img/photos/hub/<place>.webp              1920x1080, and -thumb 640x360
   assets/img/photos/classes/<class>-tile.webp     720x960 portrait, and -tile-sm 360x480   (home page class carousel)
@@ -71,11 +72,21 @@ def load(raw, pick):
     if "crop" in p:
         x, y, w, h = p["crop"]
         im = im.crop((round(x * im.width), round(y * im.height), round((x + w) * im.width), round((y + h) * im.height)))
-    return ga.crop_to(im, 1920, 1080), p.get("accent")
+    big = im.width >= XL[0]   # a 2560 version only when the still (or its crop) really has those pixels
+    return ga.crop_to(im, *(XL if big else (1920, 1080))), p.get("accent")
+
+
+XL = (2560, 1440)
 
 
 def export(im, folder, name):
     os.makedirs(os.path.join(OUT, folder), exist_ok=True)
+    xl = os.path.join(OUT, folder, name + "-xl.webp")
+    if im.width >= XL[0]:
+        im.save(xl, quality=80, method=6)
+        im = im.resize((1920, 1080), Image.LANCZOS)
+    elif os.path.exists(xl):
+        os.remove(xl)
     im.save(os.path.join(OUT, folder, name + ".webp"), quality=82, method=6)
     im.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-thumb.webp"), quality=78, method=6)
 

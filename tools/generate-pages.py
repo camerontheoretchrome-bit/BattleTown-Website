@@ -404,6 +404,27 @@ def srcset(group, name):
     return f'src="{photo(group, name)}" srcset="{photo(group, name, True)} 640w, {photo(group, name)} 1920w"'
 
 
+def xl(url):
+    """The 2560 version of a 1920 photo or shrine art URL, when it exists (tools/grade-photos.py, grade-art.py)."""
+    if not url:
+        return None
+    rel = url[:-5] + "-xl.webp"
+    return rel if os.path.exists(os.path.join(SITE, rel.lstrip("/"))) else None
+
+
+def big(url, attr="src", width=1920):
+    """src/srcset for a photo shown large: the 1920 (or 1600 art) file plus its 2560 version for Retina and phones."""
+    x = xl(url)
+    pre = "data-" if attr == "data-src" else ""
+    return f'{pre}src="{url}"' + (f' {pre}srcset="{url} {width}w, {x} 2560w"' if x else "")
+
+
+def bg(url):
+    """A CSS background that takes the 2560 version on Retina screens."""
+    x = xl(url)
+    return f"background-image: url('{url}')" + (f"; background-image: image-set(url('{url}') 1x, url('{x}') 2x)" if x else "")
+
+
 def share(name):
     """A page's link-preview card (tools/make-share-cards.py), or the brand card."""
     rel = f"/assets/img/share/{name}.jpg"
@@ -474,7 +495,7 @@ def class_slides():
             names = (["is-on"] if v == 0 else []) + (["is-side"] if label in ("Armour", "Weapons", "Class pad") else [])
             return f' class="{" ".join(names)}"' if names else ""
         media = "\n".join(
-            f'              <img {"src" if (i == 0 and v == 0) else "data-src"}="{full}" alt="{html.escape(alt)}"'
+            f'              <img {big(full, "src" if (i == 0 and v == 0) else "data-src", 1600 if "/photos/" not in full else 1920)} sizes="(max-width: 900px) 100vw, 1200px" alt="{html.escape(alt)}"'
             f'{cls(v, label)} width="1920" height="1080">'
             for v, (full, _t, label, alt) in enumerate(views))
         buttons = "".join(
@@ -539,7 +560,8 @@ def mode_tiles(full):
     for i, (name, icon, players, rules) in enumerate(MODES):
         items = "".join(f"<li>{html.escape(r)}</li>" for r in (rules if full else rules[:1]))
         art = photo("maps", MODE_ART.get(name, ""), True)
-        pic = f'<img class="mode-art" src="{art}" alt="" loading="lazy" width="640" height="360">' if art else ""
+        pic = (f'<img class="mode-art" src="{art}" srcset="{art} 640w, {art.replace("-thumb", "")} 1920w" '
+           f'sizes="(max-width: 700px) 100vw, 520px" alt="" loading="lazy" width="640" height="360">') if art else ""
         tiles.append(f"""          <article class="card mode-tile tilt reveal{' has-art' if art else ''}" style="--delay: {i * 0.08:.2f}s">
             {pic}{icon}
             <p class="big">{players}</p>
@@ -629,16 +651,16 @@ def faq():
 
 # ---------------------------------------------------------------- Home
 
-# Shrine art (Cameron's own shots) alternating with in-game stills of the Hub and the Maps.
-HERO_SLIDES = ["/assets/img/classes/knight.webp", photo("hub", "square"), photo("maps", "castle"),
-               "/assets/img/classes/stormcaller.webp", photo("hub", "warriors_hall"), photo("maps", "skytemple"),
-               "/assets/img/classes/pyromancer.webp", photo("hub", "sky_spirals"), photo("hub", "battle_plaza"),
-               "/assets/img/classes/acrobat.webp", photo("hub", "mages_hall"), photo("maps", "fantasy")]
+# Class shrines (16 Dec stills, falling back to Cameron's shrine art) alternating with the Hub and the Maps.
+HERO_SLIDES = [photo("classes", "knight-hero") or "/assets/img/classes/knight.webp", photo("hub", "square"), photo("maps", "castle"),
+               photo("classes", "stormcaller-hero") or "/assets/img/classes/stormcaller.webp", photo("hub", "warriors_hall"), photo("maps", "skytemple"),
+               photo("classes", "pyromancer-hero") or "/assets/img/classes/pyromancer.webp", photo("hub", "sky_spirals"), photo("hub", "battle_plaza"),
+               photo("classes", "acrobat-hero") or "/assets/img/classes/acrobat.webp", photo("hub", "mages_hall"), photo("maps", "fantasy")]
 HERO_SLIDES = [u for u in HERO_SLIDES if u]
 # Only the first slide loads with the page; site.js fetches the rest once it has loaded.
 hero_imgs = "\n".join(
-    '          <img %s="%s" alt="" %s width="1600" height="900">'
-    % ("src" if i == 0 else "data-src", u, 'fetchpriority="high"' if i == 0 else "")
+    '          <img %s sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" %s width="1920" height="1080">'
+    % (big(u, "src" if i == 0 else "data-src"), 'fetchpriority="high"' if i == 0 else "")
     for i, u in enumerate(HERO_SLIDES))
 
 TICKER_WORDS = ["16 classes", "4 game modes", "14 official Maps", "Build your own Map", "Earn royalties", "Rank 1 to 100",
@@ -878,7 +900,7 @@ CLASSES_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Modes page
 
 MODES_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('{PAGE_ART["modes"]}')"></div>
+      <div class="page-head-art" style="{bg(PAGE_ART["modes"])}"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Game modes</span>
         <h1>Pick your fight</h1>
@@ -914,7 +936,7 @@ MAP_SIZES = [("Micro", 64, "$100,000"), ("Mini", 96, "$300,000"), ("Small", 144,
 
 map_items = "\n".join(f'          <li class="reveal" style="--delay: {i * 0.04:.2f}s">{m}</li>' for i, m in enumerate(MAPS) if not photo("maps", MAP_IDS[m]))
 map_cards = "\n".join(
-    f'          <a class="map-card reveal" style="--delay: {(i % 3) * 0.06:.2f}s" href="{photo("maps", MAP_IDS[m])}" data-lightbox="maps">'
+    f'          <a class="map-card reveal" style="--delay: {(i % 3) * 0.06:.2f}s" href="{xl(photo("maps", MAP_IDS[m])) or photo("maps", MAP_IDS[m])}" data-lightbox="maps">'
     f'<img {srcset("maps", MAP_IDS[m])} sizes="(max-width: 700px) 100vw, 33vw" alt="The {m} Map" loading="lazy" width="1920" height="1080">'
     f'<span>{m}</span></a>'
     for i, m in enumerate(MAPS) if photo("maps", MAP_IDS[m]))
@@ -926,7 +948,7 @@ size_items = "\n".join(
           </div>""" for i, (name, side, price) in enumerate(MAP_SIZES))
 
 MAPS_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('{PAGE_ART["maps"]}')"></div>
+      <div class="page-head-art" style="{bg(PAGE_ART["maps"])}"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Maps</span>
         <h1>The arenas</h1>
@@ -981,7 +1003,7 @@ MAPS_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Store
 
 STORE_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('/assets/img/art/header.webp')"></div>
+      <div class="page-head-art" style="{bg(photo("hub", "square") or "/assets/img/art/header.webp")}"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Store</span>
         <h1>The BattleTown Store</h1>
@@ -1063,7 +1085,7 @@ SEARCH_FORM = """<form class="store-name-row player-search" data-player-search r
           </form>"""
 
 LEADERBOARDS_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="background-image: url('{PAGE_ART["leaderboards"]}')"></div>
+      <div class="page-head-art" style="{bg(PAGE_ART["leaderboards"])}"></div>
       <div class="wrap reveal">
         <span class="eyebrow">Live from the Hub</span>
         <h1>Leaderboards</h1>
@@ -1142,7 +1164,7 @@ def class_page(i, c):
     mates = [m for m in CARDS if m["hall"] == c["hall"] and m["id"] != c["id"]]
     views = class_views(c)
     gallery = "\n".join(
-        f'          <a class="shot reveal" style="--delay: {k * 0.06:.2f}s" href="{full}" data-lightbox="{c["id"]}">'
+        f'          <a class="shot reveal" style="--delay: {k * 0.06:.2f}s" href="{xl(full) or full}" data-lightbox="{c["id"]}">'
         f'<img src="{thumb}" srcset="{thumb} 640w, {full} 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="{html.escape(alt)}" loading="lazy" width="1920" height="1080">'
         f'<span>{label}</span></a>'
         for k, (full, thumb, label, alt) in enumerate(views))
@@ -1150,7 +1172,7 @@ def class_page(i, c):
         f'<a href="/classes/{m["id"]}/" style="--pick: {accent(m)}"><img src="/assets/img/photos/classes/{m["id"]}-chip.webp" alt="" loading="lazy" width="480" height="300"><span>{m["name"]}</span></a>'
         for m in mates)
     return f"""    <section class="class-hero" style="--accent: {accent(c)}">
-      <img class="class-hero-img" src="{views[0][0]}" alt="{html.escape(views[0][3])}" width="1920" height="1080" fetchpriority="high">
+      <img class="class-hero-img" {big(views[0][0])} sizes="100vw" alt="{html.escape(views[0][3])}" width="1920" height="1080" fetchpriority="high">
       <div class="wrap class-hero-text reveal">
         <p class="slide-hall">{c['hall']} · {html.escape(c['role'])}</p>
         <h1 class="slide-name">{c['name']}</h1>

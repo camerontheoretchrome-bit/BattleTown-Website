@@ -29,6 +29,7 @@
       return;
     }
     Array.prototype.forEach.call(slide.querySelectorAll("img[data-src]"), function (img) {
+      if (img.hasAttribute("data-srcset")) { img.srcset = img.getAttribute("data-srcset"); img.removeAttribute("data-srcset"); }
       img.src = img.getAttribute("data-src");
       img.removeAttribute("data-src");
     });
@@ -82,7 +83,10 @@
     // the neighbours' first pictures, so the arrows feel instant
     [slides[(index + 1) % slides.length], slides[(index - 1 + slides.length) % slides.length]].forEach(function (n) {
       var first = n.querySelector(".slide-media img[data-src]");
-      if (first) { first.src = first.getAttribute("data-src"); first.removeAttribute("data-src"); }
+      if (first) {
+        if (first.hasAttribute("data-srcset")) { first.srcset = first.getAttribute("data-srcset"); first.removeAttribute("data-srcset"); }
+        first.src = first.getAttribute("data-src"); first.removeAttribute("data-src");
+      }
     });
     if (timer) { clearInterval(timer); }
     timer = setInterval(tick, VIEW_MS);

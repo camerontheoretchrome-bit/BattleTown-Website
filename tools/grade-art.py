@@ -14,7 +14,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ART = os.path.expanduser("~/Documents/BattleTown Art")
+ART = next((p for p in (os.path.expanduser("~/Documents/Minecraft/BattleTown/BattleTown Art"),
+                         os.path.expanduser("~/Documents/BattleTown Art")) if os.path.isdir(os.path.join(p, "IG POSTS"))),
+           os.path.expanduser("~/Documents/BattleTown Art"))
 OUT = os.path.join(SITE, "assets", "img")
 FONT = os.path.join(SITE, "assets", "fonts", "lilita-one-latin.woff2")
 
@@ -91,7 +93,13 @@ def classes():
         folder = os.path.join(ART, "IG POSTS", cid.capitalize())
         name = sorted(f for f in os.listdir(folder) if f.endswith(".png"))[index]
         im = crop_16_9(Image.open(os.path.join(folder, name)).convert("RGB"))
-        graded = grade(im.resize((1920, 1080), Image.LANCZOS), accent)
+        big = im.width >= 2560   # most originals are 3420px Mac screenshots; a few are small and stay 1600
+        graded = grade(im.resize((2560, 1440) if big else (1920, 1080), Image.LANCZOS), accent)
+        xl = os.path.join(OUT, "classes", cid + "-xl.webp")
+        if big:
+            graded.save(xl, quality=80, method=6)
+        elif os.path.exists(xl):
+            os.remove(xl)
         graded.resize((1600, 900), Image.LANCZOS).save(os.path.join(OUT, "classes", cid + ".webp"), quality=82, method=6)
         graded.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, "classes", cid + "-thumb.webp"), quality=78, method=6)
         print("graded", cid)

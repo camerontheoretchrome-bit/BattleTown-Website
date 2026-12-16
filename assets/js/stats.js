@@ -329,7 +329,7 @@
         step.href = profileLink(row.name);
       }
       var skin = el("img", "podium-skin");
-      skin.src = "https://mc-heads.net/body/" + encodeURIComponent(row.name) + "/160";
+      skin.src = "https://mc-heads.net/body/" + encodeURIComponent(row.name) + "/320";
       skin.alt = "";
       skin.loading = "lazy";
       skin.onerror = function () { skin.remove(); };
