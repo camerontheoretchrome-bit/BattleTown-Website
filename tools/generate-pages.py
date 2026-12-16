@@ -68,7 +68,7 @@ def asset(path):
         return path + "?v=" + hashlib.sha1(f.read()).hexdigest()[:8]
 
 
-JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/share/home.jpg","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":SAME_AS}</script>"""
+JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3 and 26.4, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/share/home.jpg","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":SAME_AS}</script>"""
 
 
 JSON_LD = JSON_LD.replace("SAME_AS", "[" + ",".join(f'"{s["url"]}"' for s in SOCIALS) + "]")
@@ -178,7 +178,7 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
     <div class="wrap">
       <div class="footer-brand">
         <img src="/assets/img/icon-96.webp" alt="" width="52" height="52" loading="lazy">
-        <p><strong>BattleTown</strong><br><code>{ADDRESS}</code> · Minecraft Java 26.3</p>
+        <p><strong>BattleTown</strong><br><code>{ADDRESS}</code> · Minecraft Java 26.3 and 26.4</p>
       </div>
       {social_links()}
       <nav aria-label="Footer">
@@ -538,10 +538,10 @@ FEATURES = [
 
 FAQ = [
     ("Is BattleTown free?", "Yes, it's free to play. The store sells cosmetics, BattleBucks and XP Boosts."),
-    ("Which Minecraft do I need?", "Minecraft: Java Edition 26.3. Bedrock isn't supported."),
+    ("Which Minecraft do I need?", "Minecraft: Java Edition 26.3 or 26.4. Bedrock isn't supported."),
     ("Do I need mods?", "No. The BattleTown resource pack downloads when you join. Performance mods (Sodium, Lithium, Iris), Simple Voice Chat, and the Lunar, Feather and LabyMod clients are allowed. Mods that give an advantage are not."),
     ("Is it pay-to-win?", "No. Nothing in the store changes a fight. XP Boosts only speed up rank XP, and BattleBucks buy cosmetics and Maps."),
-    ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
+    ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3 or 26.4, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
     ("Can I play with friends?", "Yes. Add friends with <code>/friends</code>, team up with <code>/party</code>, and queue together."),
     ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>."),
 ]
@@ -570,7 +570,7 @@ def features():
 
 
 JOIN_STEPS = [
-    ("1", "Open Minecraft Java", "In the Minecraft Launcher, play the latest release: <strong>Java Edition 26.3</strong>. Bedrock isn't supported."),
+    ("1", "Open Minecraft Java", "In the Minecraft Launcher, play <strong>Java Edition 26.3 or 26.4</strong>. Bedrock isn't supported."),
     ("2", "Add the server", "Go to <strong>Multiplayer → Add Server</strong> and paste the address below."),
     ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. The game needs it, and no mods are required."),
 ]
@@ -608,7 +608,7 @@ hero_imgs = "\n".join(
     for i, u in enumerate(HERO_SLIDES))
 
 TICKER_WORDS = ["16 classes", "4 game modes", "14 official Maps", "Build your own Map", "Earn royalties", "Rank 1 to 100",
-                "Duel", "Free For All", "Team Deathmatch", "Last Alive", "Java 26.3", "Public alpha live"]
+                "Duel", "Free For All", "Team Deathmatch", "Last Alive", "Java 26.3 and 26.4", "Public alpha live"]
 ticker = "".join(f"<span>{w}</span>" for w in TICKER_WORDS * 2)
 
 HOME = f"""    <section class="hero">
@@ -631,7 +631,7 @@ HOME = f"""    <section class="hero">
         <div class="live-row">
           <span class="pill" data-server-status><span class="dot"></span><span class="status-text">Checking server…</span></span>
           <a class="pill pill-link" href="#join" data-countdown="{ALPHA_START}" title="How to join"><span class="countdown-label">Public alpha in</span> <span class="countdown"></span></a>
-          <span class="pill">Minecraft <strong>Java 26.3</strong></span>
+          <span class="pill">Minecraft <strong>Java 26.3 · 26.4</strong></span>
         </div>
         <div class="live-row live-summary" data-live-summary hidden></div>
         <div class="online-now" data-online-now hidden>
@@ -807,7 +807,7 @@ HOME = f"""    <section class="hero">
         <div class="reveal">
           <span class="eyebrow">Ready?</span>
           <h2>Join the battle</h2>
-          <p class="lead">Minecraft: Java Edition 26.3 → Multiplayer → Add Server → paste the address. Say yes to the BattleTown resource pack: the game needs it.</p>
+          <p class="lead">Minecraft: Java Edition 26.3 or 26.4 → Multiplayer → Add Server → paste the address. Say yes to the BattleTown resource pack: the game needs it.</p>
           {ip_box()}
           <div class="btn-row" style="margin-top: 28px">
             <a class="btn btn-discord" href="{DISCORD}">Join the Discord</a>
@@ -1169,7 +1169,7 @@ def write_calendar():
         "BEGIN:VEVENT", "UID:battletown-public-alpha-2026@battletown.store", "DTSTAMP:20261104T000000Z",
         "DTSTART:20261201T050000Z", "DTEND:20261201T070000Z",
         "SUMMARY:BattleTown public alpha",
-        "DESCRIPTION:BattleTown opens! Join at play.battletown.store (Minecraft: Java Edition 26.3). https://battletown.store",
+        "DESCRIPTION:BattleTown opens! Join at play.battletown.store (Minecraft: Java Edition 26.3 or 26.4). https://battletown.store",
         "LOCATION:play.battletown.store", "URL:https://battletown.store/",
         "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:BattleTown opens in 30 minutes", "END:VALARM",
         "END:VEVENT", "END:VCALENDAR", ""])
@@ -1315,7 +1315,7 @@ NOT_FOUND = """    <script>
 
 HOME = HOME + MAPS_SCRIPT
 LEADERBOARDS_BODY = LEADERBOARDS_BODY + MAPS_SCRIPT
-page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3. Join at play.battletown.store. Public alpha — join now.", HOME,
+page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3 and 26.4. Join at play.battletown.store. Public alpha — join now.", HOME,
      scripts=("/assets/js/stats.js",))
 page("/leaderboards/", "Leaderboards", "Live BattleTown leaderboards: Champions, Records and Builders, straight from the Hub.", LEADERBOARDS_BODY,
      scripts=("/assets/js/stats.js",), image=share("leaderboards"), image_alt="BattleTown leaderboards")

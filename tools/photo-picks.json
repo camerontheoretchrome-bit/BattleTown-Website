@@ -124,22 +124,24 @@
   "records": "place-records-deep",
   "builders": "place-builders-deep",
   "cosmetic_shop": {
-   "src": "place-hub-2",
+   "src": "kiosk-cosmetic-near",
    "crop": [
-    0.36,
-    0.1,
-    0.6,
-    0.6
-   ]
+    0.15,
+    0.0,
+    0.7,
+    0.7
+   ],
+   "accent": "#C77DFF"
   },
   "creative_shop": {
-   "src": "place-hub-4",
+   "src": "kiosk2-creative-side",
    "crop": [
-    0.06,
-    0.1,
+    0.2,
+    0.08,
     0.6,
     0.6
-   ]
+   ],
+   "accent": "#5BE37D"
   }
  }
 }

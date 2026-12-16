@@ -47,7 +47,7 @@ def put_logo(card, size, x, y):
 
 
 def glow(card, cx, cy, rx, ry, colour, strength):
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    yy, xx = np.mgrid[0:card.height, 0:card.width].astype(np.float32)
     g = np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2))[..., None] * strength
     a = np.asarray(card.convert("RGB")).astype(np.float32) / 255
     a = 1 - (1 - a) * (1 - g * (np.array(colour, dtype=np.float32) / 255))
@@ -60,7 +60,7 @@ def embers(card, n=140, seed=7):
     layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for _ in range(n):
-        x, y = rng.uniform(0, W), rng.uniform(0, H)
+        x, y = rng.uniform(0, card.width), rng.uniform(0, card.height)
         r = rng.uniform(1.5, 5.5)
         a = int(rng.uniform(60, 200))
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 196 + int(rng.uniform(-30, 30)), 90, a))
