@@ -508,7 +508,7 @@ def class_picker():
                 continue
             first = c is CARDS[0]
             picks.append(f"""            <a href="#{c['id']}" style="--pick: {accent(c)}" aria-current="{'true' if first else 'false'}">
-              <img src="/assets/img/classes/{c['id']}-thumb.webp" alt="" loading="lazy" width="480" height="270"><span>{c['name']}</span>
+              <img src="/assets/img/photos/classes/{c['id']}-chip.webp" alt="" loading="lazy" width="480" height="300"><span>{c['name']}</span>
             </a>""")
         groups.append(f"""          <div class="picker-group">
             <p class="picker-hall"><strong>{hall}</strong> {subtitle}</p>
@@ -1147,7 +1147,7 @@ def class_page(i, c):
         f'<span>{label}</span></a>'
         for k, (full, thumb, label, alt) in enumerate(views))
     mate_links = "".join(
-        f'<a href="/classes/{m["id"]}/" style="--pick: {accent(m)}"><img src="/assets/img/classes/{m["id"]}-thumb.webp" alt="" loading="lazy" width="480" height="270"><span>{m["name"]}</span></a>'
+        f'<a href="/classes/{m["id"]}/" style="--pick: {accent(m)}"><img src="/assets/img/photos/classes/{m["id"]}-chip.webp" alt="" loading="lazy" width="480" height="300"><span>{m["name"]}</span></a>'
         for m in mates)
     return f"""    <section class="class-hero" style="--accent: {accent(c)}">
       <img class="class-hero-img" src="{views[0][0]}" alt="{html.escape(views[0][3])}" width="1920" height="1080" fetchpriority="high">

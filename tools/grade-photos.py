@@ -11,10 +11,12 @@ lighting) and saved as WebP:
   assets/img/photos/maps/<map>.webp               1920x1080, and -thumb 640x360
   assets/img/photos/hub/<place>.webp              1920x1080, and -thumb 640x360
   assets/img/photos/classes/<class>-tile.webp     720x960 portrait, and -tile-sm 360x480   (home page class carousel)
+  assets/img/photos/classes/<class>-chip.webp     480x300, upper body from the tile's still   (class picker, hall strip)
 
 A pick may be "name" or {"src": "name", "crop": [x, y, w, h] (fractions of the frame, kept 16:9), "accent": "#hex"}.
 A "tiles" pick is "name" or {"src": "name", "cx": 0.5, "zoom": 1.0}: a 3:4 cut of the full frame height (divided by
 zoom), centred on cx. Keep the figure's head and weapon in the top two thirds: the tile's name and motto cover the rest.
+    python3 tools/grade-photos.py tiles     grades only the tiles and chips (quick)
 Re-run after changing a pick, then run tools/generate-pages.py and tools/make-share-cards.py.
 """
 import importlib.util
@@ -78,6 +80,18 @@ def export(im, folder, name):
     im.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-thumb.webp"), quality=78, method=6)
 
 
+CHIP_HEIGHT = 0.72   # the chip is a 16:10 cut of the top 72% of the frame: helmet, chest and weapon
+
+
+def chip(raw, pick):
+    p = pick if isinstance(pick, dict) else {"src": pick}
+    im = Image.open(os.path.join(raw, p["src"] + ".png")).convert("RGB")
+    h = round(im.height * CHIP_HEIGHT)
+    w = round(h * 1.6)
+    x = min(max(round(p.get("cx", 0.5) * im.width) - w // 2, 0), im.width - w)
+    return im.crop((x, 0, x + w, h)).resize((960, 600), Image.LANCZOS)
+
+
 def tile(raw, pick):
     p = pick if isinstance(pick, dict) else {"src": pick}
     im = Image.open(os.path.join(raw, p["src"] + ".png")).convert("RGB")
@@ -96,8 +110,10 @@ def export_tile(im, name):
     im.resize((360, 480), Image.LANCZOS).save(os.path.join(OUT, "classes", name + "-tile-sm.webp"), quality=78, method=6)
 
 
-def main():
+def main(only=None):
     picks = json.load(open(PICKS))
+    if only == "tiles":
+        picks = {"raw": picks["raw"], "tiles": picks.get("tiles", {})}
     raw = os.path.expanduser(picks["raw"])
     accents = {k: v[1] for k, v in ga.PICKS.items()}
     done = 0
@@ -110,6 +126,8 @@ def main():
     for cid, pick in picks.get("tiles", {}).items():
         im, accent = tile(raw, pick)
         export_tile(grade(im, accent or accents.get(cid)), cid)
+        grade(chip(raw, pick), accent or accents.get(cid)).resize((480, 300), Image.LANCZOS).save(
+            os.path.join(OUT, "classes", cid + "-chip.webp"), quality=80, method=6)
         done += 1
         print("graded tile", cid)
     for group in ("maps", "hub"):
@@ -122,4 +140,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

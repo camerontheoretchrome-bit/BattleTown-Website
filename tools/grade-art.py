@@ -93,7 +93,7 @@ def classes():
         im = crop_16_9(Image.open(os.path.join(folder, name)).convert("RGB"))
         graded = grade(im.resize((1920, 1080), Image.LANCZOS), accent)
         graded.resize((1600, 900), Image.LANCZOS).save(os.path.join(OUT, "classes", cid + ".webp"), quality=82, method=6)
-        graded.resize((480, 270), Image.LANCZOS).save(os.path.join(OUT, "classes", cid + "-thumb.webp"), quality=78, method=6)
+        graded.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, "classes", cid + "-thumb.webp"), quality=78, method=6)
         print("graded", cid)
 
 
