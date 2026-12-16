@@ -525,6 +525,7 @@
     }
 
     return audio.play().then(function () {
+      document.dispatchEvent(new Event("bt:music")); // a video with sound goes quiet
       music.classList.add("is-playing");
       music.setAttribute("aria-label", "Pause BattleTown music");
       label(track.title, "Now playing · tap to pause");
@@ -547,6 +548,12 @@
       });
     } else {
       pause();
+    }
+  });
+
+  document.addEventListener("bt:quiet", function () {
+    if (!audio.paused) {
+      pause(); // a video asked for sound
     }
   });
 
@@ -634,4 +641,62 @@
     if (e.key === "ArrowRight") { step(1); e.stopPropagation(); }
     if (e.key === "ArrowLeft") { step(-1); e.stopPropagation(); }
   }, true);
+})();
+
+(function () {
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The homepage match video: loads only when it scrolls near, plays muted while on screen,
+  // pauses off screen. Phones and data-saver get 720p. Reduced motion: a play button instead of autoplay.
+  var watch = document.querySelector("[data-watch]");
+  if (watch) {
+    var frame = watch.parentNode;
+    var playBtn = frame.querySelector(".watch-play");
+    var soundBtn = frame.querySelector(".watch-sound");
+    var conn = navigator.connection || {};
+    var load = function () {
+      if (!watch.src) {
+        var hd = window.innerWidth * (window.devicePixelRatio || 1) >= 1400 && !conn.saveData;
+        watch.src = watch.getAttribute(hd ? "data-hd" : "data-sd");
+      }
+    };
+    var start = function () {
+      load();
+      var p = watch.play();
+      if (p && p.catch) {
+        p.catch(function () { playBtn.hidden = false; });
+      }
+    };
+    watch.addEventListener("play", function () { playBtn.hidden = true; frame.classList.add("is-playing"); });
+    watch.addEventListener("pause", function () { frame.classList.remove("is-playing"); });
+    playBtn.addEventListener("click", start);
+    watch.addEventListener("click", function () {
+      if (watch.paused) { start(); } else { watch.pause(); playBtn.hidden = false; }
+    });
+    var setSound = function (on) {
+      watch.muted = !on;
+      soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      soundBtn.textContent = on ? "Sound off" : "Sound on";
+      if (on) {
+        document.dispatchEvent(new Event("bt:quiet"));
+        if (watch.paused) { start(); }
+      }
+    };
+    soundBtn.addEventListener("click", function () { setSound(watch.muted); });
+    document.addEventListener("bt:music", function () { if (!watch.muted) { setSound(false); } });
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      playBtn.hidden = false;
+    } else {
+      new IntersectionObserver(function (entries) {
+        var e = entries[0];
+        if (e.intersectionRatio >= 0.35) {
+          start();
+        } else if (!watch.paused) {
+          watch.pause();
+        }
+      }, { threshold: [0, 0.35] }).observe(frame);
+    }
+  }
 })();

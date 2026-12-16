@@ -707,6 +707,29 @@ HOME = f"""    <section class="hero">
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track">{ticker}</div></div>
 
+    <section class="section watch" id="watch">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <span class="eyebrow">Real match · real speed</span>
+          <h2>See a Knight win a&nbsp;Duel</h2>
+          <p class="lead">Bash to break through, Stand to shrug off the hits, then take the crown. Walk-on to Victory in 25 seconds.</p>
+        </div>
+        <figure class="watch-frame reveal">
+          <video data-watch muted playsinline loop preload="none" width="1920" height="1080"
+            poster="{asset("/assets/video/knight-duel-poster.webp")}"
+            data-hd="{asset("/assets/video/knight-duel-1080.mp4")}" data-sd="{asset("/assets/video/knight-duel-720.mp4")}"
+            aria-label="Knight showcase: a real BattleTown Duel, from the class pad to Victory"></video>
+          <button class="watch-play" type="button" aria-label="Play the video" hidden><span></span></button>
+          <button class="watch-sound" type="button" aria-pressed="false">Sound on</button>
+        </figure>
+        <p class="watch-note reveal">Filmed in BattleTown's test lab: two bot fighters in one real Duel. Nothing slowed, nothing staged.</p>
+        <div class="btn-row reveal">
+          <a class="btn" href="#join">Play it yourself</a>
+          <a class="btn btn-ghost" href="/classes/knight/">Meet the Knight</a>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-tight" id="join">
       <div class="wrap">
         <div class="section-head center reveal">

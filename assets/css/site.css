@@ -1738,3 +1738,62 @@ body {
 
 /* Card photos bleed to both card edges (the global img max-width: 100% stopped them 44px short on the right). */
 .mode-art, .place-art { max-width: none; }
+
+/* Homepage match video: a lit, gold-cornered screen that plays as it scrolls into view. */
+.watch { padding-top: 64px; }
+.watch-frame {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid rgba(245, 184, 46, 0.4);
+  box-shadow: 0 0 0 6px rgba(245, 184, 46, 0.06), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 120px rgba(245, 184, 46, 0.12);
+}
+.watch-frame video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.watch-sound {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  font-family: inherit; font-weight: 700; font-size: 0.8rem; line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 9px 14px 9px 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.55) no-repeat 12px 50% / 14px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9H4z'/%3E%3Cpath d='M16 8.5a5 5 0 0 1 0 7' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.watch-sound:hover { border-color: var(--gold); background-color: rgba(0, 0, 0, 0.75); }
+.watch-sound[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.watch-play {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  margin: auto;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--gold-pale), var(--gold) 60%, var(--gold-deep));
+  box-shadow: 0 0 0 10px rgba(245, 184, 46, 0.2), 0 12px 40px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s var(--ease-out);
+}
+.watch-play[hidden] { display: none; }
+.watch-play span { display: block; margin-left: 36px; width: 0; height: 0; border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent #1a1206; }
+.watch-play:hover { transform: scale(1.08); }
+.watch-note { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 16px auto 0; max-width: 640px; }
+.watch .btn-row { justify-content: center; margin-top: 22px; }
+@media (max-width: 640px) {
+  .watch-frame { border-radius: 12px; margin: 0 -8px; }
+  .watch-sound { top: 10px; right: 10px; padding: 7px 11px 7px 30px; font-size: 0.72rem; }
+}
