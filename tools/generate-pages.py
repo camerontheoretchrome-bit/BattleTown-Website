@@ -603,6 +603,42 @@ FAQ = [
 ]
 
 
+
+# Homepage match video. Off until a FINAL showcase cut is approved for the site (the 16 Dec Knight cut was a
+# work in progress and came down the same day). Recipe and rules: tools/VIDEO.md. To switch on, point this at a dict:
+# {"eyebrow", "title", "lead", "poster", "hd", "sd", "label", "note", "class_url", "class_name"}.
+WATCH_VIDEO = None
+
+
+def watch_section():
+    v = WATCH_VIDEO
+    if not v:
+        return ""
+    return f"""
+    <section class="section watch" id="watch">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <span class="eyebrow">{v["eyebrow"]}</span>
+          <h2>{v["title"]}</h2>
+          <p class="lead">{v["lead"]}</p>
+        </div>
+        <figure class="watch-frame reveal">
+          <video data-watch muted playsinline loop preload="none" width="1920" height="1080"
+            poster="{asset(v["poster"])}" data-hd="{asset(v["hd"])}" data-sd="{asset(v["sd"])}"
+            aria-label="{v["label"]}"></video>
+          <button class="watch-play" type="button" aria-label="Play the video" hidden><span></span></button>
+          <button class="watch-sound" type="button" aria-pressed="false">Sound on</button>
+        </figure>
+        <p class="watch-note reveal">{v["note"]}</p>
+        <div class="btn-row reveal">
+          <a class="btn" href="#join">Play it yourself</a>
+          <a class="btn btn-ghost" href="{v["class_url"]}">Meet the {v["class_name"]}</a>
+        </div>
+      </div>
+    </section>
+"""
+
+
 def places():
     return "\n".join(
         f"""          <article class="card place tilt reveal{' has-art' if photo('hub', PLACE_ART.get(name, ''), True) else ''}" style="--delay: {i * 0.05:.2f}s">
@@ -707,29 +743,7 @@ HOME = f"""    <section class="hero">
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track">{ticker}</div></div>
 
-    <section class="section watch" id="watch">
-      <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">Real match · real speed</span>
-          <h2>See a Knight win a&nbsp;Duel</h2>
-          <p class="lead">Bash to break through, Stand to shrug off the hits, then take the crown. Walk-on to Victory in 25 seconds.</p>
-        </div>
-        <figure class="watch-frame reveal">
-          <video data-watch muted playsinline loop preload="none" width="1920" height="1080"
-            poster="{asset("/assets/video/knight-duel-poster.webp")}"
-            data-hd="{asset("/assets/video/knight-duel-1080.mp4")}" data-sd="{asset("/assets/video/knight-duel-720.mp4")}"
-            aria-label="Knight showcase: a real BattleTown Duel, from the class pad to Victory"></video>
-          <button class="watch-play" type="button" aria-label="Play the video" hidden><span></span></button>
-          <button class="watch-sound" type="button" aria-pressed="false">Sound on</button>
-        </figure>
-        <p class="watch-note reveal">Filmed in BattleTown's test lab: two bot fighters in one real Duel. Nothing slowed, nothing staged.</p>
-        <div class="btn-row reveal">
-          <a class="btn" href="#join">Play it yourself</a>
-          <a class="btn btn-ghost" href="/classes/knight/">Meet the Knight</a>
-        </div>
-      </div>
-    </section>
-
+{watch_section()}
     <section class="section section-tight" id="join">
       <div class="wrap">
         <div class="section-head center reveal">
