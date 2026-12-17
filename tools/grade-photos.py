@@ -88,6 +88,8 @@ def export(im, folder, name):
     elif os.path.exists(xl):
         os.remove(xl)
     im.save(os.path.join(OUT, folder, name + ".webp"), quality=82, method=6)
+    # 1280: what a ~520-640px card needs on a Retina screen, so it doesn't fetch the 1920
+    im.resize((1280, 720), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-md.webp"), quality=80, method=6)
     im.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-thumb.webp"), quality=78, method=6)
 
 

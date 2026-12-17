@@ -121,7 +121,12 @@
   showcase.querySelector(".stage-arrow.next").addEventListener("click", function () { show(index + 1); });
 
   document.addEventListener("keydown", function (event) {
-    if (event.target.closest && event.target.closest("input, textarea")) {
+    if (event.target.closest && event.target.closest("input, textarea, select, [role=tablist], .lightbox")) {
+      return;
+    }
+    // Arrow keys move the carousel only while it is on screen, so they still scroll the rest of the page.
+    var box = showcase.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > window.innerHeight) {
       return;
     }
     if (event.key === "ArrowRight") { show(index + 1); }

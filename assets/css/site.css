@@ -46,7 +46,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection { background: var(--gold); color: #1a1206; }
@@ -2064,3 +2064,84 @@ body:has(.basket-bar.has-items) .bl-hud { bottom: 134px; }
   .bl-z i:nth-child(3) { opacity: 0.8; }
 }
 @media print { .bl-bed, .bl-hud, .bl-buddy, .bl-item { display: none !important; } }
+
+/* =====================================================================
+   Audit pass, 16 Dec 2026.
+   ===================================================================== */
+
+/* Page banners are real images now (found early, sized by srcset). */
+img.page-head-art { width: 100%; height: 100%; object-fit: cover; }
+
+/* Keyboard focus is visible on the name boxes (the store and player search). */
+.store-name-row:focus-within, .player-search:focus-within { box-shadow: inset 0 0 0 3px var(--gold-bright), 0 0 0 4px rgba(245, 184, 46, 0.25); }
+input:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+/* Page-to-page transitions respect reduced motion too (the * rule doesn't reach view-transition pseudo-elements). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* Class pages: which key fires each ability, and its cooldown. */
+.keycaps { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.keycaps kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 4px 8px 3px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #12100a;
+  background: linear-gradient(180deg, #fff 0%, #ddd 100%);
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #8d8d8d;
+}
+.keycaps .plus { display: inline; color: var(--muted); font-size: 0.8rem; font-weight: 800; }
+.abilities .keycaps, .abilities .plus { display: inline-flex; }
+.abilities .plus { display: inline; }
+.abilities .cooldown { display: inline-block; margin-top: 8px; font-style: normal; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.abilities .passive .keycaps kbd { background: color-mix(in srgb, var(--accent) 80%, #fff); }
+
+/* FAQ: the questions and a "Still stuck?" card side by side on wide screens. */
+.faq-wrap { max-width: 1100px; }
+.faq-layout { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 980px) { .faq-layout { grid-template-columns: minmax(0, 1fr) 320px; } .faq-help { position: sticky; top: 96px; } }
+.faq-help h3 { color: var(--gold); margin-top: 0; }
+.faq-help p { color: var(--muted); }
+.faq-help .btn-row { flex-direction: column; align-items: stretch; gap: 10px; }
+
+/* Phones: the home page was ~14,000px of stacked cards. Join steps go compact; mode, Hub and feature cards become
+   swipeable rows that show a peek of the next card. */
+@media (max-width: 640px) {
+  .join-steps .feature { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; padding: 16px 18px; }
+  .join-steps .feature .big { grid-row: span 2; font-size: 2.2rem; margin: 0; }
+  .join-steps .feature h3 { margin: 2px 0 4px; font-size: 1.05rem; }
+  .join-steps .feature p:last-child { margin: 0; font-size: 0.95rem; }
+  .swipe-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    grid-template-columns: none !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    padding: 4px 16px 18px;
+    margin: 0 -16px;
+    scrollbar-width: none;
+  }
+  .swipe-row::-webkit-scrollbar { display: none; }
+  .swipe-row > * { scroll-snap-align: start; grid-column: auto !important; }
+  .swipe-row .tilt { transform: none; }
+}
+
+/* The Blockling's bed sits a little smaller on phones and stays clear of the music button. */
+@media (max-width: 640px) {
+  .bl-bed { width: 52px; height: 38px; right: 12px; bottom: 12px; }
+  .bl-hud { right: 12px; bottom: 58px; }
+}
+
+/* Nothing may widen the page sideways on phones (the parallax hero and the off-canvas menu reach past the edge).
+   clip, unlike hidden, makes no scroll box, so sticky headers keep working. */
+html { overflow-x: clip; }

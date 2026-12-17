@@ -1,0 +1,21 @@
+{
+ "name": "BattleTown",
+ "short_name": "BattleTown",
+ "description": "Class-based PvP arenas for Minecraft Java.",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#07070a",
+ "theme_color": "#07070a",
+ "icons": [
+  {
+   "src": "/assets/img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/img/icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}

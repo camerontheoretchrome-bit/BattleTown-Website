@@ -1,4 +1,5 @@
 // BattleTown website: shared effects and helpers for every page.
+window.BT_READY = true; // the head's safety net keeps content visible if this file never runs
 (function () {
   "use strict";
 
@@ -9,11 +10,18 @@
   // ---------------------------------------------------------------- Copy buttons
   // <button class="copy-btn" data-copy="text">
 
+  var announcer = document.createElement("div");
+  announcer.className = "sr-only";
+  announcer.setAttribute("role", "status");
+  document.body.appendChild(announcer);
+  window.BT_ANNOUNCE = function (text) { announcer.textContent = ""; setTimeout(function () { announcer.textContent = text; }, 50); };
+
   document.querySelectorAll("[data-copy]").forEach(function (button) {
     var label = button.textContent;
 
     button.addEventListener("click", function () {
       copyText(button.getAttribute("data-copy")).then(function () {
+        window.BT_ANNOUNCE("Copied " + button.getAttribute("data-copy"));
         button.textContent = "Copied!";
         button.classList.add("copied");
         burst(button);
@@ -286,30 +294,40 @@
       return;
     }
 
-    // The later slides load only after the page has, to keep the first paint quick.
-    function loadRest() {
-      images.forEach(function (img) {
-        if (img.dataset.srcset) {
-          img.srcset = img.dataset.srcset;
-          img.removeAttribute("data-srcset");
-        }
-        if (img.dataset.src) {
-          img.src = img.dataset.src;
-          img.removeAttribute("data-src");
-        }
-      });
+    // Slides load one ahead of the one showing (not all at once), and the show only moves on to a slide that has
+    // finished loading. It pauses while the hero is off screen, so nothing downloads for a slideshow nobody sees.
+    function prime(i) {
+      var img = images[i % images.length];
+      if (img.dataset.srcset) {
+        img.srcset = img.dataset.srcset;
+        img.removeAttribute("data-srcset");
+      }
+      if (img.dataset.src) {
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+      }
+      return img;
     }
-
+    var visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(box);
+    }
+    function start() { prime(1); }
     if (document.readyState === "complete") {
-      loadRest();
+      start();
     } else {
-      window.addEventListener("load", loadRest);
+      window.addEventListener("load", start);
     }
 
     setInterval(function () {
+      var next = images[(index + 1) % images.length];
+      if (!visible || document.hidden || !(next.complete && next.naturalWidth)) {
+        return; // wait for it
+      }
       images[index].classList.remove("is-on");
       index = (index + 1) % images.length;
       images[index].classList.add("is-on");
+      prime(index + 1);
     }, 5000);
   });
 
@@ -613,6 +631,7 @@
     box.className = "lightbox";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Photo viewer");
     box.innerHTML = '<figure style="margin:0;text-align:center"><img alt=""><p></p></figure>' +
       '<button class="lb-close" type="button" aria-label="Close">×</button>' +
       (group.length > 1 ? '<button class="lb-prev" type="button" aria-label="Previous">‹</button><button class="lb-next" type="button" aria-label="Next">›</button>' : "");
@@ -637,6 +656,13 @@
   });
   document.addEventListener("keydown", function (e) {
     if (!box) { return; }
+    if (e.key === "Tab") {
+      var stops = box.querySelectorAll("button");
+      var first = stops[0], last = stops[stops.length - 1];
+      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+      else if (!box.contains(document.activeElement)) { first.focus(); e.preventDefault(); }
+    }
     if (e.key === "Escape") { close(); }
     if (e.key === "ArrowRight") { step(1); e.stopPropagation(); }
     if (e.key === "ArrowLeft") { step(-1); e.stopPropagation(); }
@@ -699,6 +725,18 @@
       }, { threshold: [0, 0.35] }).observe(frame);
     }
   }
+})();
+
+// Deferred backgrounds: <div data-bg-style="background-image: ..."> gets its style when it comes near the screen.
+(function () {
+  "use strict";
+  var els = document.querySelectorAll("[data-bg-style]");
+  var apply = function (el) { el.setAttribute("style", el.getAttribute("data-bg-style")); el.removeAttribute("data-bg-style"); };
+  if (!("IntersectionObserver" in window)) { els.forEach(apply); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { apply(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: "800px 0px" });
+  els.forEach(function (el) { io.observe(el); });
 })();
 
 // Motion: the interactive layer. Every effect checks reduced motion and pointer type, and none blocks content.
@@ -881,6 +919,13 @@
     var key = name + (el === hero ? "h" : "l");
     if (last[key] !== value) { last[key] = value; el.style.setProperty(name, value); }
   }
+  var running = false, still = 0;
+  function kick() {
+    still = 0;
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("pointermove", kick, { passive: true });
   function frame() {
     var y = window.scrollY;
     var dy = y - lastY;
@@ -909,9 +954,13 @@
       put(light, "--gx", Math.round(gx) + "px");
       put(light, "--gy", Math.round(gy) + "px");
     }
+    var settled = Math.abs(boost) < 0.01 && Math.abs(tx - px) < 0.001 && Math.abs(ty - py) < 0.001 &&
+      (cx < -900 || (Math.abs(cx - gx) < 0.5 && Math.abs(cy - gy) < 0.5));
+    still = settled && dy === 0 ? still + 1 : 0;
+    if (still > 30) { running = false; return; } // asleep until the next scroll or pointer move
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  kick();
 })();
 
 // The Blockling: an opt-in mini game. A tiny crowned block sleeps in a bed in the corner. Click the bed and it wakes,
@@ -945,7 +994,7 @@
   bed.innerHTML = BED + '<span class="bl-z" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="bl-tip">Wake me up!</span>';
   var hud = document.createElement("div");
   hud.className = "bl-hud";
-  hud.setAttribute("aria-live", "polite");
+  hud.setAttribute("aria-hidden", "true");
   hud.innerHTML = '<b class="bl-score">$0</b><i class="bl-combo"></i><small class="bl-best"></small>';
   var buddy = document.createElement("div");
   buddy.className = "bl-buddy";
@@ -1125,6 +1174,11 @@
     wake(true);
   } else if (!get(store, "bt-blockling-met")) {
     // A first-time visitor hears about it once, a few seconds in.
-    setTimeout(function () { if (!awake) { bed.classList.add("show-tip"); setTimeout(function () { bed.classList.remove("show-tip"); }, 5000); } }, 4500);
+    setTimeout(function () {
+      if (awake) { return; }
+      set(store, "bt-blockling-met", "1"); // the bubble shows once per browser, not on every page
+      bed.classList.add("show-tip");
+      setTimeout(function () { bed.classList.remove("show-tip"); }, 5000);
+    }, 4500);
   }
 })();

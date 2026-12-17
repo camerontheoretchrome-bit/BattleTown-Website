@@ -17,6 +17,7 @@ It also writes sitemap.xml and robots.txt, and stamps every CSS/JS link
 with a content hash so visitors get changes straight away.
 """
 import hashlib
+import time
 import html
 import json
 import os
@@ -73,6 +74,9 @@ JSON_LD = """<script type="application/ld+json">{"@context":"https://schema.org"
 
 
 JSON_LD = JSON_LD.replace("SAME_AS", "[" + ",".join(f'"{s["url"]}"' for s in SOCIALS) + "]")
+JSON_LD += ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"BattleTown",'
+            '"url":"https://battletown.store/","logo":"https://battletown.store/assets/img/icon-192.png",'
+            '"email":"support@battletown.store","sameAs":[' + ",".join(f'"{s["url"]}"' for s in SOCIALS) + ']}</script>')
 
 
 def social_icon(icon):
@@ -104,7 +108,8 @@ def social_cards():
     return "\n".join(cards)
 
 
-GOATCOUNTER_TAG = (f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
+GOATCOUNTER_TAG = (f'  <script>window.goatcounter={{path:location.pathname}};</script>\n'
+                   f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
                    if GOATCOUNTER_CODE else "")
 
 
@@ -126,11 +131,11 @@ def share_meta(image, alt):
 
 
 def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_alt="BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store"):
-    if path not in ("/404", "/store/thanks/"):
+    if path not in ("/404", "/store/thanks/", "/player/"):
         PAGES.append(path)
     nav = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in NAV)
     extra_scripts = "".join(f'  <script src="{asset(src)}"></script>\n' for src in scripts)
-    full_title = "BattleTown" if title is None else f"{title} · BattleTown"
+    full_title = "BattleTown · Class-based PvP Minecraft Server" if title is None else f"{title} · BattleTown"
     out = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -146,15 +151,17 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
   <meta property="og:url" content="https://battletown.store{path}">
   <meta property="og:site_name" content="BattleTown">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@BattleTowntm">
   <meta name="twitter:title" content="{full_title}">
   <meta name="twitter:description" content="{html.escape(description)}">
-  <link rel="canonical" href="https://battletown.store{path if path != '/404' else '/'}">
+{'' if path == '/404' else f'  <link rel="canonical" href="https://battletown.store{path}">'}
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/img/icon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{asset('/assets/css/site.css')}">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>document.documentElement.classList.add("js");setTimeout(function(){{if(!window.BT_READY)document.documentElement.classList.remove("js")}},4000);</script>
   {JSON_LD if path == "/" else ""}
 </head>
 <body>
@@ -189,6 +196,7 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
         <a href="/rules/">Server Rules</a>
         <a href="/rules/#terms">Terms</a>
         <a href="/rules/#privacy">Privacy</a>
+        <a href="mailto:support@battletown.store">Contact</a>
       </nav>
       <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
     </div>
@@ -364,6 +372,9 @@ def load_class_facts():
     return [{"id": c["id"], "name": c["name"], "tagline": c["motto"], "role": c["role"],
              "playstyle": c["playstyle"], "weapons": c["weapons"], "supplies": c["supplies"],
              "abilities": [(a["name"], a["text"]) for a in c["abilities"]],
+             # key and live cooldown per ability (cooldown None: the plugin gives it none)
+             "ability_meta": [(a.get("key"), a.get("effective_cooldown_s")) for a in c["abilities"]],
+             "passives": [p["name"] for p in c.get("passives", []) if p.get("name")],
              "colour": c["colour"].upper(), "hall": c["hall"]} for c in facts]
 
 
@@ -399,9 +410,16 @@ def photo(group, name, thumb=False):
     return rel if os.path.exists(os.path.join(SITE, rel.lstrip("/"))) else None
 
 
+def widths(thumb, full):
+    """srcset for a card photo: the 640 thumb, the 1280 middle size (when made) and the 1920 full photo."""
+    md = full[:-5] + "-md.webp" if full else None
+    mid = f", {md} 1280w" if md and os.path.exists(os.path.join(SITE, md.lstrip("/"))) else ""
+    return f"{thumb} 640w{mid}, {full} 1920w"
+
+
 def srcset(group, name):
-    """A thumb (640w) and the full photo (1920w), so cards stay sharp on Retina without loading 1920 on phones."""
-    return f'src="{photo(group, name)}" srcset="{photo(group, name, True)} 640w, {photo(group, name)} 1920w"'
+    """A thumb (640w), a middle size and the full photo (1920w): sharp on Retina without loading 1920 for a card."""
+    return f'src="{photo(group, name)}" srcset="{widths(photo(group, name, True), photo(group, name))}"'
 
 
 def xl(url):
@@ -417,6 +435,16 @@ def big(url, attr="src", width=1920):
     x = xl(url)
     pre = "data-" if attr == "data-src" else ""
     return f'{pre}src="{url}"' + (f' {pre}srcset="{url} {width}w, {x} 2560w"' if x else "")
+
+
+def banner(url):
+    """A page banner: every size that exists (640, 1280, 1920, 2560), so a phone takes a small one."""
+    found = []
+    for suffix, w in (("-thumb", 640), ("-md", 1280), ("", 1920), ("-xl", 2560)):
+        u = url[:-5] + suffix + ".webp"
+        if os.path.exists(os.path.join(SITE, u.lstrip("/"))):
+            found.append(f"{u} {w}w")
+    return f'src="{url}"' + (f' srcset="{", ".join(found)}"' if len(found) > 1 else "")
 
 
 def bg(url):
@@ -560,7 +588,7 @@ def mode_tiles(full):
     for i, (name, icon, players, rules) in enumerate(MODES):
         items = "".join(f"<li>{html.escape(r)}</li>" for r in (rules if full else rules[:1]))
         art = photo("maps", MODE_ART.get(name, ""), True)
-        pic = (f'<img class="mode-art" src="{art}" srcset="{art} 640w, {art.replace("-thumb", "")} 1920w" '
+        pic = (f'<img class="mode-art" src="{art}" srcset="{widths(art, art.replace("-thumb", ""))}" '
            f'sizes="(max-width: 700px) 100vw, 520px" alt="" loading="lazy" width="640" height="360">') if art else ""
         tiles.append(f"""          <article class="card mode-tile tilt reveal{' has-art' if art else ''}" style="--delay: {i * 0.08:.2f}s">
             {pic}{icon}
@@ -584,7 +612,7 @@ PLACES = [
 ]
 
 FEATURES = [
-    ("1 → 100", "Rank up", "Level up from 1 to 100 by playing. Rewards are earned, never sold."),
+    ("1 → 100", "Rank up", "Level up from 1 to 100 by playing. Rank rewards can't be bought; XP Boosts only speed up the climb."),
     ("16", "Hidden Relics", "Sixteen relics are hidden around the Hub. How many can you find?"),
     ("$1,000", "Map royalties", "Builders earn BattleBucks every time a public match on their Map finishes."),
     ("Weekly", "Map of the Week", "The best Community Map gets the spotlight. Type <code>/mapweek</code>."),
@@ -650,7 +678,7 @@ def places():
 def place_pic(name):
     art = photo("hub", PLACE_ART.get(name, ""), True)
     full = art.replace("-thumb", "") if art else ""
-    return (f'<img class="place-art" src="{art}" srcset="{art} 640w, {full} 1920w" sizes="(max-width: 700px) 100vw, 620px" '
+    return (f'<img class="place-art" src="{art}" srcset="{widths(art, full)}" sizes="(max-width: 700px) 100vw, 620px" '
             f'alt="" loading="lazy" width="640" height="360">') if art else ""
 
 
@@ -718,13 +746,13 @@ HOME = f"""    <section class="hero">
           </picture>
         </div>
         <h1>BattleTown</h1>
-        <p class="lead">Sixteen classes. Fast, fierce matches. Arenas built by players. Pick your fighter and claim the crown.</p>
+        <p class="lead">A class-based PvP server for Minecraft Java. Sixteen classes, fast matches, arenas built by players. Pick your fighter and claim the crown.</p>
 
         {ip_box()}
 
         <div class="live-row">
           <span class="pill" data-server-status><span class="dot"></span><span class="status-text">Checking server…</span></span>
-          <a class="pill pill-link" href="#join" data-countdown="{ALPHA_START}" title="How to join"><span class="countdown-label">Public alpha in</span> <span class="countdown"></span></a>
+          <a class="pill pill-link" href="#join" data-countdown="{ALPHA_START}" title="How to join"><span class="countdown-label">Public alpha is</span> <span class="countdown">LIVE</span></a>
           <span class="pill">Minecraft <strong>Java 26.3 · 26.4</strong></span>
         </div>
         <div class="live-row live-summary" data-live-summary hidden></div>
@@ -751,7 +779,7 @@ HOME = f"""    <section class="hero">
           <h2>Three steps to the Hub</h2>
           <p class="lead" data-prelaunch hidden>The public alpha opens on <strong>1 December</strong>. Until then the server is invite-only, so <a href="{DISCORD}">join the Discord</a> to hear the moment it opens.</p>
         </div>
-        <div class="grid features">
+        <div class="grid features join-steps">
 {join_steps()}
         </div>
         <div class="join-address reveal">
@@ -782,14 +810,14 @@ HOME = f"""    <section class="hero">
     </section>
 
     <section class="section band">
-      <div class="band-art" style="{bg(photo("hub", "battle_plaza"))}"></div>
+      <div class="band-art" data-bg-style="{bg(photo("hub", "battle_plaza"))}"></div>
       <div class="wrap">
         <div class="section-head center reveal">
           <span class="eyebrow">Game modes</span>
           <h2>Pick your fight</h2>
-          <p class="lead">Matches last 4 to 7 minutes. Vote on the Map, count down, and go.</p>
+          <p class="lead">Matches are quick: a Duel can be over in a minute, and most fights take a few. Vote on the Map, count down, and go.</p>
         </div>
-        <div class="grid">
+        <div class="grid swipe-row">
 {mode_tiles(False)}
         </div>
         <div class="btn-row" style="margin-top: 28px">
@@ -805,7 +833,7 @@ HOME = f"""    <section class="hero">
         </div>
         <div class="reveal" style="--delay: 0.1s">
           <span class="eyebrow">Creative Maps</span>
-          <h2>Build the arena. Get paid.</h2>
+          <h2>Build the arena. Earn royalties.</h2>
           <p class="lead">Buy a Map, build your own arena in Creative and send it to BattleTown. If it's approved, it joins public matches with your name on it, and you earn $1,000 BattleBucks every time a match on it finishes.</p>
           <div class="btn-row" style="justify-content: flex-start">
             <a class="btn" href="/maps/">How building works</a>
@@ -859,20 +887,20 @@ HOME = f"""    <section class="hero">
           <h2>Welcome to BattleTown</h2>
           <p class="lead">Every visit starts in the Hub. Ask a Hub Guide to take you anywhere.</p>
         </div>
-        <div class="grid places">
+        <div class="grid places swipe-row">
 {places()}
         </div>
       </div>
     </section>
 
     <section class="section band">
-      <div class="band-art" style="{bg(photo("maps", "oriental"))}"></div>
+      <div class="band-art" data-bg-style="{bg(photo("maps", "oriental"))}"></div>
       <div class="wrap">
         <div class="section-head center reveal">
           <span class="eyebrow">Always something to chase</span>
           <h2>More than a match</h2>
         </div>
-        <div class="grid features">
+        <div class="grid features swipe-row">
 {features()}
         </div>
       </div>
@@ -897,8 +925,18 @@ HOME = f"""    <section class="hero">
           <span class="eyebrow">Questions</span>
           <h2>FAQ</h2>
         </div>
-        <div class="faq reveal">
+        <div class="faq-layout">
+          <div class="faq reveal">
 {faq()}
+          </div>
+          <aside class="card faq-help reveal" style="--delay: 0.1s">
+            <h3>Still stuck?</h3>
+            <p>Ask in the Discord: players and staff answer fast. For anything private (payments, your account), email us.</p>
+            <div class="btn-row">
+              <a class="btn btn-discord" href="{DISCORD}">Ask on Discord</a>
+              <a class="btn btn-ghost" href="mailto:support@battletown.store">Email support</a>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -945,7 +983,7 @@ CLASSES_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Modes page
 
 MODES_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="{bg(PAGE_ART["modes"])}"></div>
+      <img class="page-head-art" {banner(PAGE_ART["modes"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Game modes</span>
         <h1>Pick your fight</h1>
@@ -955,6 +993,7 @@ MODES_BODY = f"""    <section class="page-head">
 
     <section class="section-tight">
       <div class="wrap">
+        <h2 class="sr-only">The four modes</h2>
         <div class="grid grid-2">
 {mode_tiles(True)}
         </div>
@@ -993,7 +1032,7 @@ size_items = "\n".join(
           </div>""" for i, (name, side, price) in enumerate(MAP_SIZES))
 
 MAPS_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="{bg(PAGE_ART["maps"])}"></div>
+      <img class="page-head-art" {banner(PAGE_ART["maps"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Maps</span>
         <h1>The arenas</h1>
@@ -1048,7 +1087,7 @@ MAPS_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Store
 
 STORE_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="{bg(photo("hub", "square") or "/assets/img/art/header.webp")}"></div>
+      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp")} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Store</span>
         <h1>The BattleTown Store</h1>
@@ -1130,7 +1169,7 @@ SEARCH_FORM = """<form class="store-name-row player-search" data-player-search r
           </form>"""
 
 LEADERBOARDS_BODY = f"""    <section class="page-head">
-      <div class="page-head-art" style="{bg(PAGE_ART["leaderboards"])}"></div>
+      <img class="page-head-art" {banner(PAGE_ART["leaderboards"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Live from the Hub</span>
         <h1>Leaderboards</h1>
@@ -1198,10 +1237,42 @@ MAPS_SCRIPT = f"    <script>window.BT_MAPS = {map_names()};</script>\n"
 # ---------------------------------------------------------------- One page per class
 
 
+def class_description(c):
+    """A search description of at most 155 characters that never stops mid-sentence."""
+    text = f"{c['name']}: {c['role']} in BattleTown's {c['hall']}. {c['playstyle']}"
+    for n, e in c["abilities"]:
+        more = f"{text} {n}: {e}"
+        if len(more) > 155:
+            break
+        text = more
+    return text if len(text) <= 155 else text[:152].rsplit(" ", 1)[0] + "…"
+
+
+def ability_keys(c, k):
+    """Key caps for an ability: F, or Shift + F."""
+    meta = c.get("ability_meta") or []
+    key = meta[k][0] if k < len(meta) else None
+    if not key:
+        return ""
+    caps = '<span class="plus">+</span>'.join(f"<kbd>{html.escape(part)}</kbd>" for part in key.split("+"))
+    return f'<span class="keycaps" aria-label="Key: {html.escape(key.replace("+", " plus "))}">{caps}</span>'
+
+
+def ability_cooldown(c, k):
+    meta = c.get("ability_meta") or []
+    cd = meta[k][1] if k < len(meta) else None
+    if not cd:
+        return ""
+    return f'<em class="cooldown">{("%g" % cd)} sec cooldown</em>'
+
+
 def class_page(i, c):
     prev_c, next_c = CARDS[i - 1], CARDS[(i + 1) % len(CARDS)]
     abilities = "".join(
-        f'<li><strong>{html.escape(n)}</strong><span>{html.escape(e)}</span></li>' for n, e in c["abilities"])
+        f'<li>{ability_keys(c, k)}<strong>{html.escape(n)}</strong><span>{html.escape(e)}</span>{ability_cooldown(c, k)}</li>'
+        for k, (n, e) in enumerate(c["abilities"]))
+    passives = "".join(f'<li class="passive"><span class="keycaps"><kbd>Passive</kbd></span><strong>{html.escape(p)}</strong></li>'
+                       for p in c.get("passives", []))
     weapons = "".join(
         f"<li><strong>{html.escape(n)}</strong>{(' · ' + html.escape(k)) if k else ''}</li>"
         for n, k in map(weapon_name, c["weapons"]))
@@ -1210,7 +1281,7 @@ def class_page(i, c):
     views = class_views(c)
     gallery = "\n".join(
         f'          <a class="shot reveal" style="--delay: {k * 0.06:.2f}s" href="{xl(full) or full}" data-lightbox="{c["id"]}">'
-        f'<img src="{thumb}" srcset="{thumb} 640w, {full} 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="{html.escape(alt)}" loading="lazy" width="1920" height="1080">'
+        f'<img src="{thumb}" srcset="{widths(thumb, full)}" sizes="(max-width: 700px) 100vw, 50vw" alt="{html.escape(alt)}" loading="lazy" width="1920" height="1080">'
         f'<span>{label}</span></a>'
         for k, (full, thumb, label, alt) in enumerate(views))
     mate_links = "".join(
@@ -1231,7 +1302,7 @@ def class_page(i, c):
         <div class="class-detail">
           <div class="reveal">
             <h2>Abilities</h2>
-            <ul class="abilities abilities-big">{abilities}</ul>
+            <ul class="abilities abilities-big">{abilities}{passives}</ul>
           </div>
           <div class="reveal" style="--delay: 0.1s">
             <h2>Kit</h2>
@@ -1336,7 +1407,7 @@ short_rules, short_punish, short_terms, docs = parse_rules()
 short_rules_html = "\n".join(f"            <li>{linkify(r)}</li>" for r in short_rules)
 short_terms_html = "\n".join(f"            <li>{html.escape(t)}</li>" for t in short_terms)
 
-GOATCOUNTER_PRIVACY = ("<p>Visitor numbers are counted with GoatCounter, which sets no cookies and keeps no personal information, only which pages are visited and roughly from where.</p>"
+GOATCOUNTER_PRIVACY = ("<p>Visitor numbers are counted with GoatCounter, which sets no cookies and keeps no personal information, only which pages are visited (never what follows the ? in a link, such as a player name) and roughly from where.</p>"
                        if GOATCOUNTER_CODE else "")
 
 RULES_BODY = f"""    <section class="page-head">
@@ -1386,13 +1457,14 @@ RULES_BODY = f"""    <section class="page-head">
         <h2>Privacy Policy</h2>
 {render_doc(docs["PRIVACY_PAGES"])}
         <h3>THIS WEBSITE</h3>
-        <p>battletown.store is a plain website hosted on GitHub Pages. It sets no cookies and has no ads or trackers. GitHub may log your IP address when you visit, to run and protect its service.</p>
+        <p>battletown.store is a plain website hosted on GitHub Pages. It sets no cookies and has no ads. GitHub may log your IP address when you visit, to run and protect its service.</p>
         <p>The home page asks mcsrvstat.us, a public server-status service, whether the BattleTown server is online, so your browser contacts that service when you visit it.</p>
         <p>The Store page talks to Tebex to show what's for sale and to keep your basket. It sends Tebex the Minecraft name you type there, and your browser remembers that name and your basket on your own device. Payment happens on Tebex's checkout, under Tebex's own terms and privacy policy.</p>
-        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player pages show Minecraft skins rendered by mc-heads.net, a third-party service, so your browser contacts it when you open one.</p>
+        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards and the home page's podium and online list) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
         <p>The home page and Leaderboards show who is on the server right now, the same names the Minecraft server list shows, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
         {GOATCOUNTER_PRIVACY}
         <p>If you turn on the music, your browser remembers that for the rest of your visit. Music never plays until you tap it.</p>
+        <p>The Blockling mini game (the little bed in the corner) keeps its best score and whether it's awake in your own browser. Nothing about it is sent anywhere.</p>
       </div>
     </section>
 """
@@ -1408,8 +1480,11 @@ NOT_FOUND = """    <script>
       <canvas class="embers" aria-hidden="true"></canvas>
       <div class="wrap">
         <h1>Lost in the arena</h1>
-        <p class="lead" style="margin: 0 auto 26px">That page doesn't exist.</p>
-        <div class="btn-row"><a class="btn" href="/">Back to the Hub</a></div>
+        <p class="lead" style="margin: 0 auto 26px">That page doesn't exist, or it moved. Try one of these:</p>
+        <div class="btn-row"><a class="btn" href="/">Back to the Hub</a><a class="btn btn-ghost" href="/classes/">Classes</a>
+          <a class="btn btn-ghost" href="/modes/">Game modes</a><a class="btn btn-ghost" href="/maps/">Maps</a>
+          <a class="btn btn-ghost" href="/leaderboards/">Leaderboards</a><a class="btn btn-ghost" href="/store/">Store</a></div>
+        <p class="lead" style="margin: 26px auto 0">Looking for a player? Their page is <strong>battletown.store/player/NAME</strong>.</p>
       </div>
     </section>
 """
@@ -1424,12 +1499,10 @@ page("/player/", "Player", "A BattleTown player's profile: rank, wins, kills, be
      scripts=("/assets/js/stats.js",))
 for _i, _c in enumerate(CARDS):
     page(f"/classes/{_c['id']}/", _c["name"],
-         f"{_c['name']}, {_c['role']} in BattleTown's {_c['hall']}: {_c['tagline'].capitalize()}. "
-         + " ".join(f"{n}: {e}" for n, e in _c["abilities"]),
+         class_description(_c),
          class_page(_i, _c), image=share(f"class-{_c['id']}"), image_alt=f"The {_c['name']}, {_c['role']} in BattleTown's {_c['hall']}")
-write_calendar()
 
-page("/classes/", "Classes", "All 16 BattleTown classes, from Acrobat to Warden.", CLASSES_BODY, scripts=("/assets/js/classes.js",),
+page("/classes/", "Classes", "Meet all 16 BattleTown classes: eight Warriors & Hunters and eight Mages & Specialists, each with its own weapons, armour and two abilities.", CLASSES_BODY, scripts=("/assets/js/classes.js",),
      image=share("classes"), image_alt="BattleTown's 16 classes")
 page("/modes/", "Game modes", "BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive.", MODES_BODY,
      image=share("modes"), image_alt="BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive")
@@ -1463,8 +1536,9 @@ with open(os.path.join(SITE, "tools", "share-cards.json"), "w") as f:
 
 with open(os.path.join(SITE, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    today = time.strftime("%Y-%m-%d")
     for path in PAGES:
-        f.write(f"  <url><loc>{SITE_URL}{path}</loc></url>\n")
+        f.write(f"  <url><loc>{SITE_URL}{path}</loc><lastmod>{today}</lastmod></url>\n")
     f.write("</urlset>\n")
 
 with open(os.path.join(SITE, "robots.txt"), "w") as f:

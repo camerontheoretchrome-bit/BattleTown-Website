@@ -1,6 +1,6 @@
 # BattleTown website
 
-The public website at **https://battletown.store**, served by GitHub Pages from the `main` branch of this repo. It is a plain static site: no build step, no cookies, no trackers, no secrets.
+The public website at **https://battletown.store**, served by GitHub Pages from the `main` branch of this repo. It is a plain static site: no build step, no cookies, no secrets. Visits are counted with cookieless GoatCounter (page paths only).
 
 ## Pages
 
