@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.css?v=586b710c">
+  <link rel="stylesheet" href="/assets/css/site.css?v=38da89dd">
   <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.BT_READY)document.documentElement.classList.remove("js")},4000);</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3 and 26.4, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/share/home.jpg","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":["https://discord.gg/trSB8HCrTM","https://www.youtube.com/@battletowntm","https://www.tiktok.com/@battletowntm","https://www.instagram.com/battletowntm/","https://x.com/BattleTowntm","https://www.reddit.com/user/BattleTownTM/"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"BattleTown","url":"https://battletown.store/","logo":"https://battletown.store/assets/img/icon-192.png","email":"support@battletown.store","sameAs":["https://discord.gg/trSB8HCrTM","https://www.youtube.com/@battletowntm","https://www.tiktok.com/@battletowntm","https://www.instagram.com/battletowntm/","https://x.com/BattleTowntm","https://www.reddit.com/user/BattleTownTM/"]}</script>
 </head>
@@ -102,6 +102,7 @@
         </div>
       </div>
       <a class="scroll-cue" href="#fighters" aria-label="Scroll down"></a>
+      <button class="motion-toggle" type="button" aria-pressed="false" data-motion-toggle>Pause motion</button>
     </section>
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>16 classes</span><span>4 game modes</span><span>14 official Maps</span><span>Build your own Map</span><span>Earn royalties</span><span>Rank 1 to 100</span><span>Duel</span><span>Free For All</span><span>Team Deathmatch</span><span>Last Alive</span><span>Java 26.3 and 26.4</span><span>Public alpha live</span><span>16 classes</span><span>4 game modes</span><span>14 official Maps</span><span>Build your own Map</span><span>Earn royalties</span><span>Rank 1 to 100</span><span>Duel</span><span>Free For All</span><span>Team Deathmatch</span><span>Last Alive</span><span>Java 26.3 and 26.4</span><span>Public alpha live</span></div></div>
@@ -237,7 +238,7 @@
             <img class="mode-art" src="/assets/img/photos/maps/volcano-thumb.webp" srcset="/assets/img/photos/maps/volcano-thumb.webp 640w, /assets/img/photos/maps/volcano-md.webp 1280w, /assets/img/photos/maps/volcano.webp 1920w" sizes="(max-width: 700px) 100vw, 520px" alt="" loading="lazy" width="640" height="360"><svg class="icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l28 28M10 10h8v8M54 10L26 38M54 10h-8v8M34 42l-6 6 6 6M30 42l6 6-6 6M20 44l-8 8M44 44l8 8"/></svg>
             <p class="big">1v1</p>
             <h3>Duel</h3>
-            <ul><li>Best of 3 rounds. Win 2 rounds to win the Duel.</li></ul>
+            <ul><li>First to 3 rounds wins the Duel.</li></ul>
           </article>
           <article class="card mode-tile tilt reveal has-art" style="--delay: 0.08s">
             <img class="mode-art" src="/assets/img/photos/maps/fantasy-thumb.webp" srcset="/assets/img/photos/maps/fantasy-thumb.webp 640w, /assets/img/photos/maps/fantasy-md.webp 1280w, /assets/img/photos/maps/fantasy.webp 1920w" sizes="(max-width: 700px) 100vw, 520px" alt="" loading="lazy" width="640" height="360"><svg class="icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6l5 15 15-5-8 13 14 6-15 4 5 15-14-8-2 12-2-12-14 8 5-15-15-4 14-6-8-13 15 5z"/></svg>
@@ -389,7 +390,7 @@
           <article class="card feature tilt reveal" style="--delay: 0.24s">
             <p class="big">2v2 · 4v4</p>
             <h3>Parties</h3>
-            <p>Team up with friends with <code>/party</code> and queue Team Deathmatch together.</p>
+            <p>Team up with friends with <code>/party</code> and queue Team Deathmatch, Free For All or Last Alive together.</p>
           </article>
           <article class="card feature tilt reveal" style="--delay: 0.30s">
             <p class="big">Voice</p>
@@ -494,7 +495,11 @@
           </details>
           <details>
             <summary>How old do I have to be?</summary>
-            <p>13 or older. Under 18s need a parent or guardian to agree to the <a href="/rules/#terms">Terms</a>.</p>
+            <p>13 or older. Under 18s need a parent or guardian to agree to the <a href="/rules/#terms">Terms</a>. Parents: see <a href="/parents/">the parent's guide</a>.</p>
+          </details>
+          <details>
+            <summary>Where is the server?</summary>
+            <p>In the United States, hosted by Bloom.host. Players in North America get the lowest ping. Your ping shows as bars next to BattleTown in Minecraft's server list.</p>
           </details>
           </div>
           <aside class="card faq-help reveal" style="--delay: 0.1s">
@@ -543,6 +548,8 @@
         <a href="/rules/">Server Rules</a>
         <a href="/rules/#terms">Terms</a>
         <a href="/rules/#privacy">Privacy</a>
+        <a href="/whats-new/">What's new</a>
+        <a href="/parents/">For parents</a>
         <a href="mailto:support@battletown.store">Contact</a>
       </nav>
       <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
@@ -550,10 +557,10 @@
   </footer>
 
   <script src="/assets/js/config.js?v=cfd342c0"></script>
-  <script src="/assets/js/site.js?v=5fbcc0c9"></script>
+  <script src="/assets/js/site.js?v=f80d1255"></script>
   <script>window.goatcounter={path:location.pathname};</script>
   <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
-  <script src="/assets/js/stats.js?v=553d0bf5"></script>
+  <script src="/assets/js/stats.js?v=a9fa4c24"></script>
 </body>
 </html>

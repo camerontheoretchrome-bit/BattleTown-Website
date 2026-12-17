@@ -410,10 +410,16 @@
         tab.type = "button";
         tab.setAttribute("role", "tab");
         tab.setAttribute("aria-selected", i === 0 ? "true" : "false");
+        tab.id = "hall-tab-" + i;
+        tab.setAttribute("aria-controls", "hall-panel-" + i);
+        tab.tabIndex = i === 0 ? 0 : -1;
         tabs.appendChild(tab);
 
         var panel = el("section", "hall-panel");
         panel.hidden = i !== 0;
+        panel.id = "hall-panel-" + i;
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", "hall-tab-" + i);
         panel.appendChild(el("p", "lead", hall.blurb));
 
         var boards = (doc.boards || []).filter(function (b) { return b.hall === hall.id; });
@@ -458,14 +464,27 @@
 
         panels.push(panel);
 
-        tab.addEventListener("click", function () {
-          tabs.querySelectorAll("button").forEach(function (t, j) {
-            t.classList.toggle("is-active", j === i);
-            t.setAttribute("aria-selected", j === i ? "true" : "false");
-          });
-          panels.forEach(function (p, j) { p.hidden = j !== i; });
+        tab.addEventListener("click", function () { pick(i); });
+        tab.addEventListener("keydown", function (e) {
+          var all = tabs.querySelectorAll("button");
+          var to = e.key === "ArrowRight" ? (i + 1) % all.length
+            : e.key === "ArrowLeft" ? (i - 1 + all.length) % all.length
+            : e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : -1;
+          if (to < 0) { return; }
+          e.preventDefault();
+          pick(to);
+          all[to].focus();
         });
       });
+
+      function pick(i) {
+        tabs.querySelectorAll("button").forEach(function (t, j) {
+          t.classList.toggle("is-active", j === i);
+          t.setAttribute("aria-selected", j === i ? "true" : "false");
+          t.tabIndex = j === i ? 0 : -1;
+        });
+        panels.forEach(function (p, j) { p.hidden = j !== i; });
+      }
 
       boardsRoot.appendChild(tabs);
       panels.forEach(function (p) { boardsRoot.appendChild(p); });

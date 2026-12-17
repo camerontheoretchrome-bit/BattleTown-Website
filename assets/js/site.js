@@ -1,5 +1,7 @@
 // BattleTown website: shared effects and helpers for every page.
 window.BT_READY = true; // the head's safety net keeps content visible if this file never runs
+// "Pause motion" (the hero button): the slideshow, ticker and embers stop; remembered on this device.
+window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-paused") === "1"; } catch (e) { return false; } })();
 (function () {
   "use strict";
 
@@ -240,8 +242,14 @@ window.BT_READY = true; // the head's safety net keeps content visible if this f
       }
     }).observe(canvas);
 
+    document.addEventListener("bt:motion", function () {
+      if (!window.BT_PAUSED && running) {
+        requestAnimationFrame(tick);
+      }
+    });
+
     function tick() {
-      if (!running || document.hidden) {
+      if (!running || document.hidden || window.BT_PAUSED) {
         return;
       }
 
@@ -321,7 +329,7 @@ window.BT_READY = true; // the head's safety net keeps content visible if this f
 
     setInterval(function () {
       var next = images[(index + 1) % images.length];
-      if (!visible || document.hidden || !(next.complete && next.naturalWidth)) {
+      if (!visible || document.hidden || window.BT_PAUSED || !(next.complete && next.naturalWidth)) {
         return; // wait for it
       }
       images[index].classList.remove("is-on");
@@ -930,7 +938,7 @@ window.BT_READY = true; // the head's safety net keeps content visible if this f
     var y = window.scrollY;
     var dy = y - lastY;
     lastY = y;
-    if (tickerAnim) {
+    if (tickerAnim && !window.BT_PAUSED) {
       boost += (dy * 0.06 - boost) * 0.08;
       var rate = 1 + boost;
       if (Math.abs(rate) < 0.25) { rate = rate < 0 ? -0.25 : 0.25; }
@@ -1181,4 +1189,35 @@ window.BT_READY = true; // the head's safety net keeps content visible if this f
       setTimeout(function () { bed.classList.remove("show-tip"); }, 5000);
     }, 4500);
   }
+})();
+
+(function () {
+  "use strict";
+  // The hero's "Pause motion" button: one switch for everything that moves on its own (WCAG 2.2.2).
+  var button = document.querySelector("[data-motion-toggle]");
+  if (!button) {
+    return;
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    button.hidden = true; // nothing moves on its own already
+    return;
+  }
+  function show() {
+    var paused = !!window.BT_PAUSED;
+    button.setAttribute("aria-pressed", paused ? "true" : "false");
+    button.textContent = paused ? "Play motion" : "Pause motion";
+    document.documentElement.classList.toggle("motion-paused", paused);
+    var track = document.querySelector(".ticker-track");
+    var anim = track && track.getAnimations ? track.getAnimations()[0] : null;
+    if (anim) {
+      if (paused) { anim.pause(); } else { anim.playbackRate = 1; anim.play(); }
+    }
+  }
+  button.addEventListener("click", function () {
+    window.BT_PAUSED = !window.BT_PAUSED;
+    try { localStorage.setItem("bt-motion-paused", window.BT_PAUSED ? "1" : "0"); } catch (e) {}
+    show();
+    document.dispatchEvent(new Event("bt:motion"));
+  });
+  show();
 })();

@@ -196,6 +196,8 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
         <a href="/rules/">Server Rules</a>
         <a href="/rules/#terms">Terms</a>
         <a href="/rules/#privacy">Privacy</a>
+        <a href="/whats-new/">What's new</a>
+        <a href="/parents/">For parents</a>
         <a href="mailto:support@battletown.store">Contact</a>
       </nav>
       <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
@@ -576,8 +578,8 @@ ICON_TDM = """<svg class="icon" viewBox="0 0 64 64" fill="none" stroke="currentC
 ICON_LAST = """<svg class="icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M8 48l4-30 12 12 8-18 8 18 12-12 4 30z"/><path d="M8 56h48"/><circle cx="32" cy="38" r="3" fill="currentColor"/></svg>"""
 
 MODES = [
-    ("Duel", ICON_DUEL, "1v1", ["Best of 3 rounds. Win 2 rounds to win the Duel.", "Each round lasts up to 90 seconds.", "If time runs out, the player with more health left wins the round."]),
-    ("Free For All", ICON_FFA, "3–8", ["Everyone for themselves. You respawn after 5 seconds.", "First to 10 kills wins, or most kills after 6 minutes.", "No teaming."]),
+    ("Duel", ICON_DUEL, "1v1", ["First to 3 rounds wins the Duel.", "Each round lasts up to 90 seconds. At time-up, more health left wins the round.", "Rounds that keep ending level go to damage dealt, then a 60-second sudden death: next hit wins."]),
+    ("Free For All", ICON_FFA, "3–8", ["Everyone for themselves. You respawn after 5 seconds.", "First to 10 kills with 3–4 players, or 15 kills with 5–8. Otherwise, most kills after 6 minutes.", "No teaming."]),
     ("Team Deathmatch", ICON_TDM, "2v2 · 4v4", ["Blue team against Red team. You respawn after 5 seconds.", "First team to 10 kills (2v2) or 20 kills (4v4) wins.", "Bring your friends: party up and queue together."]),
     ("Last Alive", ICON_LAST, "4 · 8", ["One life each. The last fighter standing wins.", "A 5-minute clock: at 4:00 everyone glows, and at time-up the survivor with the most kills wins.", "Out? Watch the rest as a spectator. No teaming."]),
 ]
@@ -616,7 +618,7 @@ FEATURES = [
     ("16", "Hidden Relics", "Sixteen relics are hidden around the Hub. How many can you find?"),
     ("$1,000", "Map royalties", "Builders earn BattleBucks every time a public match on their Map finishes."),
     ("Weekly", "Map of the Week", "The best Community Map gets the spotlight. Type <code>/mapweek</code>."),
-    ("2v2 · 4v4", "Parties", "Team up with friends with <code>/party</code> and queue Team Deathmatch together."),
+    ("2v2 · 4v4", "Parties", "Team up with friends with <code>/party</code> and queue Team Deathmatch, Free For All or Last Alive together."),
     ("Voice", "Proximity voice", "Talk to players near you with the Simple Voice Chat mod."),
 ]
 
@@ -627,7 +629,8 @@ FAQ = [
     ("Is it pay-to-win?", "No. Nothing in the store changes a fight. XP Boosts only speed up rank XP, and BattleBucks buy cosmetics and Maps."),
     ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3 or 26.4, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
     ("Can I play with friends?", "Yes. Add friends with <code>/friends</code>, team up with <code>/party</code>, and queue together."),
-    ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>."),
+    ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>. Parents: see <a href=\"/parents/\">the parent's guide</a>."),
+    ("Where is the server?", "In the United States, hosted by Bloom.host. Players in North America get the lowest ping. Your ping shows as bars next to BattleTown in Minecraft's server list."),
 ]
 
 
@@ -767,6 +770,7 @@ HOME = f"""    <section class="hero">
         </div>
       </div>
       <a class="scroll-cue" href="#fighters" aria-label="Scroll down"></a>
+      <button class="motion-toggle" type="button" aria-pressed="false" data-motion-toggle>Pause motion</button>
     </section>
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track">{ticker}</div></div>
@@ -1018,11 +1022,49 @@ MAP_IDS = {"Castle": "castle", "Apocalypse": "apocalypse", "BackRooms": "backroo
 MAP_SIZES = [("Micro", 64, "$100,000"), ("Mini", 96, "$300,000"), ("Small", 144, "$1,000,000"),
              ("Medium", 216, "$5,000,000"), ("Large", 288, "$10,000,000"), ("Huge", 388, "$20,000,000")]
 
+def map_facts():
+    """{map id: (size word, width, depth, lethal fall)} from maps.yml, arenas.yml and the WorldGuard play regions,
+    sized exactly as the map vote does (mapvote/MapSize.java: under 40,000 blocks² Small, under 120,000 Medium).
+    Empty when the server files aren't on this machine; the cards then show names only."""
+    import yaml
+    try:
+        maps = yaml.safe_load(open(MAPS_YML))["maps"]
+        arenas = yaml.safe_load(open(os.path.join(os.path.dirname(MAPS_YML), "arenas.yml")))
+        arenas = arenas.get("arenas", arenas)
+        regions = yaml.safe_load(open(os.path.join(os.path.dirname(MAPS_YML), "..", "WorldGuard", "worlds", "battletown",
+                                                    "regions.yml")))["regions"]
+    except (OSError, KeyError, TypeError):
+        return {}
+    out = {}
+    for mid, m in maps.items():
+        region = regions.get((arenas.get((m.get("arenas") or [None])[0]) or {}).get("worldguard-region") or "")
+        if not region or "min" not in region:
+            continue
+        w = region["max"]["x"] - region["min"]["x"] + 1
+        d = region["max"]["z"] - region["min"]["z"] + 1
+        size = "Small" if w * d < 40_000 else "Medium" if w * d < 120_000 else "Large"
+        out[mid] = (size, w, d, bool(m.get("lethal-out-of-bounds")))
+    return out
+
+
+MAP_FACTS = map_facts()
+
+
+def map_label(m):
+    f = MAP_FACTS.get(MAP_IDS[m])
+    if not f:
+        return f"<span>{m}</span>"
+    size, w, d, lethal = f
+    fall = '<i class="map-warn">Falling off is deadly</i>' if lethal else ""
+    return (f'<b class="map-size is-{size.lower()}">{size}</b>{fall}'
+            f'<span>{m}<em class="map-meta">{w} × {d} blocks</em></span>')
+
+
 map_items = "\n".join(f'          <li class="reveal" style="--delay: {i * 0.04:.2f}s">{m}</li>' for i, m in enumerate(MAPS) if not photo("maps", MAP_IDS[m]))
 map_cards = "\n".join(
     f'          <a class="map-card reveal" style="--delay: {(i % 3) * 0.06:.2f}s" href="{xl(photo("maps", MAP_IDS[m])) or photo("maps", MAP_IDS[m])}" data-lightbox="maps">'
     f'<img {srcset("maps", MAP_IDS[m])} sizes="(max-width: 700px) 100vw, 33vw" alt="The {m} Map" loading="lazy" width="1920" height="1080">'
-    f'<span>{m}</span></a>'
+    f'{map_label(m)}</a>'
     for i, m in enumerate(MAPS) if photo("maps", MAP_IDS[m]))
 size_items = "\n".join(
     f"""          <div class="size">
@@ -1043,6 +1085,7 @@ MAPS_BODY = f"""    <section class="page-head">
     <section class="section-tight">
       <div class="wrap">
         <h2 class="reveal">Official Maps</h2>
+        <p class="lead reveal" style="margin-top: 0">Each Map is Small, Medium or Large. Small fights (Duels, 2v2 and lobbies of four or fewer) only vote between Small and Medium Maps, so nobody spends a round hunting for one opponent.</p>
         <div class="map-grid">
 {map_cards}
         </div>
@@ -1114,6 +1157,7 @@ STORE_BODY = f"""    <section class="page-head">
             <div class="store-main">
               <nav class="store-cats" id="store-cats" aria-label="Store sections"></nav>
               <div id="store-shelves"><p class="store-loading">Loading the store…</p></div>
+              <noscript><p class="lead">The store loads from Tebex, which needs JavaScript. Turn it on to shop.</p></noscript>
             </div>
 
             <aside class="basket" id="basket" aria-label="Basket">
@@ -1185,6 +1229,7 @@ LEADERBOARDS_BODY = f"""    <section class="page-head">
     <section class="section-tight">
       <div class="wrap" id="leaderboards">
         <p class="store-loading">Loading the leaderboards…</p>
+        <noscript><p class="lead">The leaderboards load live from the server, which needs JavaScript. Turn it on, or see them on the boards in the Hub.</p></noscript>
       </div>
     </section>
 
@@ -1206,6 +1251,7 @@ PLAYER_BODY = f"""    <section class="section-tight">
       <div class="wrap">
         <div class="profile-search">{SEARCH_FORM}</div>
         <div id="profile"><p class="store-loading">Loading player…</p></div>
+        <noscript><p class="lead">Player pages load live from the server, which needs JavaScript. Turn it on to see this player.</p></noscript>
       </div>
     </section>
     <script>window.BT_CLASSES = {classes_json()};</script>
@@ -1489,6 +1535,189 @@ NOT_FOUND = """    <script>
     </section>
 """
 
+# ---------------------------------------------------------------- For parents
+
+STORE_PRICES_CACHE = os.path.join(SITE, "tools", "store-prices.json")
+
+
+def store_prices():
+    """{category: (lowest, highest, currency)} from the public Tebex catalogue (the same one the Store page reads).
+    Saved to tools/store-prices.json, which is used when Tebex can't be reached at build time."""
+    import urllib.request
+    token = re.search(r'tebexWebstoreToken:\s*"([^"]+)"', open(os.path.join(SITE, "assets", "js", "config.js")).read())
+    try:
+        url = f"https://headless.tebex.io/api/accounts/{token.group(1)}/categories?includePackages=1"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "battletown-site-build"}), timeout=10) as r:
+            data = json.load(r)["data"]
+        prices = {}
+        for c in data:
+            amounts = [float(pk["total_price"]) for pk in c.get("packages", [])]
+            if amounts:
+                prices[c["name"]] = [min(amounts), max(amounts), c["packages"][0].get("currency", "CAD")]
+        with open(STORE_PRICES_CACHE, "w") as f:
+            json.dump(prices, f, indent=1)
+        return prices
+    except Exception:
+        try:
+            return json.load(open(STORE_PRICES_CACHE))
+        except (OSError, ValueError):
+            return {}
+
+
+def money(x):
+    return f"${x:,.2f}".replace(".00", "")
+
+
+def price_rows():
+    rows = []
+    for name, (lo, hi, cur) in store_prices().items():
+        span = money(lo) if lo == hi else f"{money(lo)} to {money(hi)}"
+        rows.append(f"<li><strong>{html.escape(name)}</strong><span>{span} {html.escape(cur)}</span></li>")
+    return "\n".join(rows)
+
+
+PARENT_FACTS = [
+    ("13+", "Age", "Players must be 13 or older. Under 18s need a parent or guardian to agree to the Terms and to approve any purchase."),
+    ("Free", "To play", "Everything that changes a fight is free. The store sells looks, in-game BattleBucks and XP Boosts."),
+    ("Java", "Platform", "Minecraft: Java Edition 26.3 or 26.4 on a computer, with a genuine account. Not Bedrock, consoles or phones."),
+    ("Canada", "Who runs it", "BattleTown is run by Cameron Theoret in Ontario, Canada. The server is hosted in the United States."),
+]
+
+
+def parent_facts():
+    return "\n".join(f"""          <article class="card feature reveal" style="--delay: {i * 0.06:.2f}s">
+            <p class="big">{big}</p>
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </article>""" for i, (big, name, text) in enumerate(PARENT_FACTS))
+
+
+PARENTS_BODY = f"""    <section class="page-head">
+      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp")} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
+      <div class="wrap reveal">
+        <span class="eyebrow">For parents &amp; guardians</span>
+        <h1>A parent's guide to BattleTown</h1>
+        <p class="lead">BattleTown is a Minecraft server where players pick a class and fight in short arena matches. Here's what your child will find there, what it can cost, and how to reach us.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="grid features">
+{parent_facts()}
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap doc parents">
+        <div class="reveal">
+          <h2>What happens in the game</h2>
+          <p>Matches take a few minutes: a 1v1 <strong>Duel</strong>, a <strong>Free For All</strong> for 3 to 8 players, <strong>Team Deathmatch</strong> (2v2 or 4v4) and <strong>Last Alive</strong>. Players fight with Minecraft weapons and class abilities like ice, fire and lightning. A defeated player respawns or watches the rest of the match. Between matches they're in the Hub: shops, parkour climbs, hidden relics, and building their own arenas in Creative. See <a href="/modes/">Game modes</a> and <a href="/classes/">Classes</a>.</p>
+        </div>
+
+        <div class="reveal">
+          <h2>Chat and safety</h2>
+          <ul>
+            <li>A built-in filter catches swearing and offensive words in chat, signs, Map names and leaderboard names, including tricks like l33t speak and lookalike letters.</li>
+            <li><code>/ignore NAME</code> stops a player's chat, messages and invites from reaching your child.</li>
+            <li><code>/report</code> sends a player or a bug straight to staff.</li>
+            <li>The <a href="/rules/">Server Rules</a> ban bullying, hate, sexual content and sharing personal information. Names, skins, signs and Maps must be fine for all ages. Breaking the rules gets a mute, a kick or a ban.</li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <h2>Voice chat</h2>
+          <p>Voice chat is optional. It only works if the free Simple Voice Chat mod is installed; without it there is no voice at all. Players only hear people within 48 blocks of them in the game. BattleTown doesn't record or store voice. <code>/voice off</code> turns it off, and staff can mute anyone's voice.</p>
+        </div>
+
+        <div class="reveal">
+          <h2>Spending</h2>
+          <p>BattleTown is free to play. Nothing in the store makes a player stronger in a fight. Every purchase is one-off, through Tebex, a payment company: there are no subscriptions and no paid random rewards or loot boxes.</p>
+          <ul class="price-list">
+{price_rows()}
+          </ul>
+          <p class="note">Prices as of {time.strftime("%-d %B %Y")}. The <a href="/store/">Store</a> always shows today's prices.</p>
+          <ul>
+            <li>Under 18s need a parent or guardian to approve any purchase.</li>
+            <li>Purchases are final, except where the law requires a refund. If something bought never arrives, email us and we'll deliver it or refund it.</li>
+            <li>Please contact us before disputing a payment with your bank: a chargeback bans the account and removes what was bought.</li>
+            <li>In-game items have no cash value and can't be traded for real money. BattleTown is in alpha, so progress, BattleBucks and cosmetics may be reset.</li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <h2>Privacy</h2>
+          <p>BattleTown never asks for a real name, email or location in the game. A player's Minecraft name, level, stats and leaderboard places are public on the boards in the Hub and on this website. What they buy is never shown. Chat logs are kept for 90 days for moderation. You can ask us to see or delete your child's data. The full <a href="/rules/#privacy">Privacy Policy</a> has the details.</p>
+        </div>
+
+        <div class="card faq-help reveal">
+          <h3>Questions or worries?</h3>
+          <p>Email us any time. For a problem with another player in the game, <code>/report</code> is the fastest way to reach staff.</p>
+          <div class="btn-row">
+            <a class="btn" href="mailto:support@battletown.store">support@battletown.store</a>
+            <a class="btn btn-ghost" href="/rules/">Rules, Terms &amp; Privacy</a>
+          </div>
+        </div>
+      </div>
+    </section>
+"""
+
+# ---------------------------------------------------------------- What's new
+# Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
+# Newest first. Add an entry when a kit with player-visible changes ships.
+WHATS_NEW = [
+    ("2026-12-16", "Class reworks and smarter matches", [
+        ("Duels", "Duels are now <strong>first to 3 rounds</strong>. A round that keeps ending level is settled by damage dealt, then a 60-second sudden death where the next hit wins. No more coin flips."),
+        ("Free For All", "The kill target fits the lobby: 10 kills with 3–4 players, 15 with 5–8."),
+        ("Map vote", "Small fights (Duels, 2v2 and lobbies of four or fewer) only vote between Small and Medium Maps. See each Map's size on the <a href=\"/maps/\">Maps page</a>."),
+        ("Parties", "Parties can now queue Free For All and Last Alive together, as well as Team Deathmatch."),
+        ("Know what hit you", "A death recap shows who hurt you and with what, with a tip for beating the class that downed you. The kill feed shows team colours, the finishing move and Team Deathmatch assists, and every fighter's nameplate shows their class."),
+        ("Your stats", "Profile → Stats → By Class shows your record with each class. New Duel achievement: Quick Draw, for winning a Duel in under 90 seconds."),
+        ("Classes", "New abilities: the <a href=\"/classes/knight/\">Knight</a>'s Lead the Charge, the <a href=\"/classes/assassin/\">Assassin</a>'s Shadow Step, the <a href=\"/classes/alchemist/\">Alchemist</a>'s Cauldron and the <a href=\"/classes/acrobat/\">Acrobat</a>'s reworked Meteor Strike. The Stormcaller, Warden, Geomancer and Poseidon got bigger, clearer effects, the Guardian's dome and slam are now separate abilities, and you can see the Lancer's skewer drag."),
+        ("Building", "The Build Wand has a tool wheel: hold right-click, look at a tool, let go. Undo now goes back 30 labelled steps, and Build Tools and Quick Test are on the Map Menu."),
+    ]),
+    ("2026-12-15", "Minecraft 26.4 and smoother first joins", [
+        ("26.4", "Players on Minecraft Java 26.4 can now join, as well as 26.3."),
+        ("New players", "Fixes for slow resource-pack downloads, keeping your class after a reconnect, and leaving a queue with <code>/play leave</code>."),
+    ]),
+    ("2026-12-01", "The public alpha is open", [
+        ("Open to all", "BattleTown opened to everyone at <code>play.battletown.store</code>. Thanks for playing, and tell us what you think on the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a>."),
+    ]),
+]
+
+
+def whats_new_entries():
+    out = []
+    for date, title, items in WHATS_NEW:
+        nice = time.strftime("%-d %B %Y", time.strptime(date, "%Y-%m-%d"))
+        lis = "\n".join(f"              <li><strong class='tag'>{name}</strong> {text}</li>" for name, text in items)
+        out.append(f"""        <article class="card update reveal" id="u{date}">
+          <time datetime="{date}">{nice}</time>
+          <h2>{title}</h2>
+          <ul>
+{lis}
+          </ul>
+        </article>""")
+    return "\n".join(out)
+
+
+WHATS_NEW_BODY = f"""    <section class="page-head">
+      <img class="page-head-art" {banner(PAGE_ART["modes"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
+      <div class="wrap reveal">
+        <span class="eyebrow">Updates</span>
+        <h1>What's new</h1>
+        <p class="lead">BattleTown is in public alpha and changes fast. Here's what's new on the server, newest first.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap updates">
+{whats_new_entries()}
+      </div>
+    </section>
+"""
+
 HOME = HOME + MAPS_SCRIPT
 LEADERBOARDS_BODY = LEADERBOARDS_BODY + MAPS_SCRIPT
 page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3 and 26.4. Join at play.battletown.store. Public alpha — join now.", HOME,
@@ -1511,6 +1740,10 @@ page("/maps/", "Maps", "BattleTown's official Maps, and how to build your own Ma
 page("/store/", "Store", "The BattleTown store: BattleBucks, XP Boosts, Class Collections and bundles, with checkout by Tebex.", STORE_BODY, scripts=("/assets/js/store.js",),
      image=share("store"), image_alt="The BattleTown store")
 page("/store/thanks/", "Thank you", "Thanks for supporting BattleTown. Your purchase is on its way to your account.", THANKS_BODY)
+page("/parents/", "For parents", "A parent's guide to BattleTown: age 13+, chat filter and reporting, optional voice chat, what the store sells and costs, privacy, and how to reach us.", PARENTS_BODY,
+     image=share("store"), image_alt="BattleTown: a parent's guide")
+page("/whats-new/", "What's new", "What's new on the BattleTown Minecraft server: class reworks, match rule changes, new features and fixes, newest first.", WHATS_NEW_BODY,
+     image=share("modes"), image_alt="What's new on BattleTown")
 page("/rules/", "Rules & Terms", "BattleTown Server Rules, Terms of Service and Privacy Policy.", RULES_BODY)
 page("/404", "Page not found", "This page doesn't exist. Head back to BattleTown: class-based PvP for Minecraft Java.", NOT_FOUND)
 # What tools/make-share-cards.py draws: each card names its photo by (group, name) as tools/photo-picks.json does,
