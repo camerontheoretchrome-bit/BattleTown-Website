@@ -66,6 +66,10 @@
     return node;
   }
 
+  function count(n, one, many) {
+    return number(n) + " " + (n === 1 ? one : many);
+  }
+
   function number(n) {
     return (n || 0).toLocaleString("en-US");
   }
@@ -404,6 +408,7 @@
       var tabs = el("div", "hall-tabs");
       tabs.setAttribute("role", "tablist");
       var panels = [];
+      var filled = [];
 
       HALLS.forEach(function (hall, i) {
         var tab = el("button", "btn btn-small" + (i === 0 ? " is-active" : ""), hall.name);
@@ -463,6 +468,7 @@
         }
 
         panels.push(panel);
+        filled.push(boards.some(function (b) { return (b.rows || []).length; }));
 
         tab.addEventListener("click", function () { pick(i); });
         tab.addEventListener("keydown", function (e) {
@@ -488,6 +494,10 @@
 
       boardsRoot.appendChild(tabs);
       panels.forEach(function (p) { boardsRoot.appendChild(p); });
+      // Open on the first hall that has anyone on it (after a reset, Champions can be empty).
+      if (!filled[0] && filled.indexOf(true) > 0) {
+        pick(filled.indexOf(true));
+      }
       boardsRoot.appendChild(el("p", "stats-updated", updated(doc.builtAt || doc.generatedAt)));
 
       if (window.BT_TILT) {
@@ -663,7 +673,7 @@
         var link = el("a", "class-name", info.name);
         link.href = "/classes/#" + c.id;
         text.appendChild(link);
-        text.appendChild(el("span", "", number(c.matches) + " matches · " + number(c.wins) + " wins · " + number(c.kills) + " kills"));
+        text.appendChild(el("span", "", count(c.matches, "match", "matches") + " · " + count(c.wins, "win", "wins") + " · " + count(c.kills, "kill", "kills")));
         li.appendChild(text);
         list.appendChild(li);
       });

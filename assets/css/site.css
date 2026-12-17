@@ -2491,3 +2491,8 @@ html { overflow-x: clip; }
 .update li { margin: 0.5em 0; color: #e8e2d4; }
 .update li strong.tag { color: var(--gold-bright, #ffd45c); margin-right: 4px; }
 .update li strong:not(.tag) { color: #fff; }
+
+/* Store thank-you: who the purchase went to. */
+.thanks-for { display: inline-flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 6px 16px 6px 6px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(245, 184, 46, 0.08); font-weight: 700; }
+.thanks-for img { border-radius: 8px; image-rendering: pixelated; }
+.thanks-for strong { color: var(--gold-bright); }

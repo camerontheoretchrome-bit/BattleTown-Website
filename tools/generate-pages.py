@@ -1248,8 +1248,27 @@ THANKS_BODY = f"""    <section class="page-head">
         <span class="eyebrow">Thank you</span>
         <h1>You're all set!</h1>
         <p class="lead">Your purchase is on its way. Tebex emails your receipt.</p>
+        <p class="thanks-for" id="thanks-for" hidden></p>
       </div>
     </section>
+    <script>
+      // Show who the purchase went to, and forget the finished basket so the store starts fresh.
+      (function () {{
+        try {{
+          var saved = JSON.parse(localStorage.getItem("bt-store-basket") || "null");
+          if (!saved || !/^[A-Za-z0-9_]{{3,16}}$/.test(saved.username || "")) {{ return; }}
+          localStorage.setItem("bt-store-basket", JSON.stringify({{ username: saved.username }}));
+          var box = document.getElementById("thanks-for");
+          var img = document.createElement("img");
+          img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(saved.username) + "/64";
+          img.alt = ""; img.width = 48; img.height = 48;
+          var who = document.createElement("span");
+          who.innerHTML = "Delivering to <strong></strong>";
+          who.querySelector("strong").textContent = saved.username;
+          box.appendChild(img); box.appendChild(who); box.hidden = false;
+        }} catch (e) {{}}
+      }})();
+    </script>
 
     <section class="section-tight">
       <div class="wrap">
