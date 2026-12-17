@@ -1252,12 +1252,11 @@ THANKS_BODY = f"""    <section class="page-head">
       </div>
     </section>
     <script>
-      // Show who the purchase went to, and forget the finished basket so the store starts fresh.
+      // Show who the purchase went to (the line below this section then forgets the finished basket).
       (function () {{
         try {{
           var saved = JSON.parse(localStorage.getItem("bt-store-basket") || "null");
           if (!saved || !/^[A-Za-z0-9_]{{3,16}}$/.test(saved.username || "")) {{ return; }}
-          localStorage.setItem("bt-store-basket", JSON.stringify({{ username: saved.username }}));
           var box = document.getElementById("thanks-for");
           var img = document.createElement("img");
           img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(saved.username) + "/64";
