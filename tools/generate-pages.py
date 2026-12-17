@@ -1625,7 +1625,7 @@ WHATS_NEW = [
         ("Parties", "Parties can now queue Free For All and Last Alive together, as well as Team Deathmatch."),
         ("Know what hit you", "A death recap shows who hurt you and with what, with a tip for beating the class that downed you. The kill feed shows team colours, the finishing move and Team Deathmatch assists, and every fighter's nameplate shows their class."),
         ("Your stats", "Profile → Stats → By Class shows your record with each class. New Duel achievement: Quick Draw, for winning a Duel in under 90 seconds."),
-        ("Classes", "New abilities: the <a href=\"/classes/knight/\">Knight</a>'s Lead the Charge, the <a href=\"/classes/assassin/\">Assassin</a>'s Shadow Step, the <a href=\"/classes/alchemist/\">Alchemist</a>'s Cauldron and the <a href=\"/classes/acrobat/\">Acrobat</a>'s reworked Meteor Strike. The Stormcaller, Warden, Geomancer and Poseidon got bigger, clearer effects, the Guardian's dome and slam are now separate abilities, and you can see the Lancer's skewer drag."),
+        ("Classes", "New abilities: the <a href=\"/classes/knight/\">Knight</a>'s War Banner, the <a href=\"/classes/assassin/\">Assassin</a>'s Shadow Step, the <a href=\"/classes/alchemist/\">Alchemist</a>'s Cauldron and the <a href=\"/classes/acrobat/\">Acrobat</a>'s reworked Meteor Strike. The Stormcaller, Warden, Geomancer and Poseidon got bigger, clearer effects, the Guardian's dome and slam are now separate abilities, and you can see the Lancer's skewer drag."),
         ("Building", "The Build Wand has a tool wheel: hold right-click, look at a tool, let go. Undo now goes back 30 labelled steps, and Build Tools and Quick Test are on the Map Menu."),
     ]),
     ("2026-12-15", "Minecraft 26.4 and smoother first joins", [
