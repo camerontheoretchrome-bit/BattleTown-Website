@@ -197,7 +197,6 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
         <a href="/rules/#terms">Terms</a>
         <a href="/rules/#privacy">Privacy</a>
         <a href="/whats-new/">What's new</a>
-        <a href="/parents/">For parents</a>
         <a href="mailto:support@battletown.store">Contact</a>
       </nav>
       <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
@@ -629,7 +628,7 @@ FAQ = [
     ("Is it pay-to-win?", "No. Nothing in the store changes a fight. XP Boosts only speed up rank XP, and BattleBucks buy cosmetics and Maps."),
     ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3 or 26.4, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
     ("Can I play with friends?", "Yes. Add friends with <code>/friends</code>, team up with <code>/party</code>, and queue together."),
-    ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>. Parents: see <a href=\"/parents/\">the parent's guide</a>."),
+    ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>."),
     ("Where is the server?", "In the United States, hosted by Bloom.host. Players in North America get the lowest ping. Your ping shows as bars next to BattleTown in Minecraft's server list."),
 ]
 
@@ -1535,134 +1534,6 @@ NOT_FOUND = """    <script>
     </section>
 """
 
-# ---------------------------------------------------------------- For parents
-
-STORE_PRICES_CACHE = os.path.join(SITE, "tools", "store-prices.json")
-
-
-def store_prices():
-    """{category: (lowest, highest, currency)} from the public Tebex catalogue (the same one the Store page reads).
-    Saved to tools/store-prices.json, which is used when Tebex can't be reached at build time."""
-    import urllib.request
-    token = re.search(r'tebexWebstoreToken:\s*"([^"]+)"', open(os.path.join(SITE, "assets", "js", "config.js")).read())
-    try:
-        url = f"https://headless.tebex.io/api/accounts/{token.group(1)}/categories?includePackages=1"
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "battletown-site-build"}), timeout=10) as r:
-            data = json.load(r)["data"]
-        prices = {}
-        for c in data:
-            amounts = [float(pk["total_price"]) for pk in c.get("packages", [])]
-            if amounts:
-                prices[c["name"]] = [min(amounts), max(amounts), c["packages"][0].get("currency", "CAD")]
-        with open(STORE_PRICES_CACHE, "w") as f:
-            json.dump(prices, f, indent=1)
-        return prices
-    except Exception:
-        try:
-            return json.load(open(STORE_PRICES_CACHE))
-        except (OSError, ValueError):
-            return {}
-
-
-def money(x):
-    return f"${x:,.2f}".replace(".00", "")
-
-
-def price_rows():
-    rows = []
-    for name, (lo, hi, cur) in store_prices().items():
-        span = money(lo) if lo == hi else f"{money(lo)} to {money(hi)}"
-        rows.append(f"<li><strong>{html.escape(name)}</strong><span>{span} {html.escape(cur)}</span></li>")
-    return "\n".join(rows)
-
-
-PARENT_FACTS = [
-    ("13+", "Age", "Players must be 13 or older. Under 18s need a parent or guardian to agree to the Terms and to approve any purchase."),
-    ("Free", "To play", "Everything that changes a fight is free. The store sells looks, in-game BattleBucks and XP Boosts."),
-    ("Java", "Platform", "Minecraft: Java Edition 26.3 or 26.4 on a computer, with a genuine account. Not Bedrock, consoles or phones."),
-    ("Canada", "Who runs it", "BattleTown is run by Cameron Theoret in Ontario, Canada. The server is hosted in the United States."),
-]
-
-
-def parent_facts():
-    return "\n".join(f"""          <article class="card feature reveal" style="--delay: {i * 0.06:.2f}s">
-            <p class="big">{big}</p>
-            <h3>{name}</h3>
-            <p>{text}</p>
-          </article>""" for i, (big, name, text) in enumerate(PARENT_FACTS))
-
-
-PARENTS_BODY = f"""    <section class="page-head">
-      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp")} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
-      <div class="wrap reveal">
-        <span class="eyebrow">For parents &amp; guardians</span>
-        <h1>A parent's guide to BattleTown</h1>
-        <p class="lead">BattleTown is a Minecraft server where players pick a class and fight in short arena matches. Here's what your child will find there, what it can cost, and how to reach us.</p>
-      </div>
-    </section>
-
-    <section class="section-tight">
-      <div class="wrap">
-        <div class="grid features">
-{parent_facts()}
-        </div>
-      </div>
-    </section>
-
-    <section class="section-tight">
-      <div class="wrap doc parents">
-        <div class="reveal">
-          <h2>What happens in the game</h2>
-          <p>Matches take a few minutes: a 1v1 <strong>Duel</strong>, a <strong>Free For All</strong> for 3 to 8 players, <strong>Team Deathmatch</strong> (2v2 or 4v4) and <strong>Last Alive</strong>. Players fight with Minecraft weapons and class abilities like ice, fire and lightning. A defeated player respawns or watches the rest of the match. Between matches they're in the Hub: shops, parkour climbs, hidden relics, and building their own arenas in Creative. See <a href="/modes/">Game modes</a> and <a href="/classes/">Classes</a>.</p>
-        </div>
-
-        <div class="reveal">
-          <h2>Chat and safety</h2>
-          <ul>
-            <li>A built-in filter catches swearing and offensive words in chat, signs, Map names and leaderboard names, including tricks like l33t speak and lookalike letters.</li>
-            <li><code>/ignore NAME</code> stops a player's chat, messages and invites from reaching your child.</li>
-            <li><code>/report</code> sends a player or a bug straight to staff.</li>
-            <li>The <a href="/rules/">Server Rules</a> ban bullying, hate, sexual content and sharing personal information. Names, skins, signs and Maps must be fine for all ages. Breaking the rules gets a mute, a kick or a ban.</li>
-          </ul>
-        </div>
-
-        <div class="reveal">
-          <h2>Voice chat</h2>
-          <p>Voice chat is optional. It only works if the free Simple Voice Chat mod is installed; without it there is no voice at all. Players only hear people within 48 blocks of them in the game. BattleTown doesn't record or store voice. <code>/voice off</code> turns it off, and staff can mute anyone's voice.</p>
-        </div>
-
-        <div class="reveal">
-          <h2>Spending</h2>
-          <p>BattleTown is free to play. Nothing in the store makes a player stronger in a fight. Every purchase is one-off, through Tebex, a payment company: there are no subscriptions and no paid random rewards or loot boxes.</p>
-          <ul class="price-list">
-{price_rows()}
-          </ul>
-          <p class="note">Prices as of {time.strftime("%-d %B %Y")}. The <a href="/store/">Store</a> always shows today's prices.</p>
-          <ul>
-            <li>Under 18s need a parent or guardian to approve any purchase.</li>
-            <li>Purchases are final, except where the law requires a refund. If something bought never arrives, email us and we'll deliver it or refund it.</li>
-            <li>Please contact us before disputing a payment with your bank: a chargeback bans the account and removes what was bought.</li>
-            <li>In-game items have no cash value and can't be traded for real money. BattleTown is in alpha, so progress, BattleBucks and cosmetics may be reset.</li>
-          </ul>
-        </div>
-
-        <div class="reveal">
-          <h2>Privacy</h2>
-          <p>BattleTown never asks for a real name, email or location in the game. A player's Minecraft name, level, stats and leaderboard places are public on the boards in the Hub and on this website. What they buy is never shown. Chat logs are kept for 90 days for moderation. You can ask us to see or delete your child's data. The full <a href="/rules/#privacy">Privacy Policy</a> has the details.</p>
-        </div>
-
-        <div class="card faq-help reveal">
-          <h3>Questions or worries?</h3>
-          <p>Email us any time. For a problem with another player in the game, <code>/report</code> is the fastest way to reach staff.</p>
-          <div class="btn-row">
-            <a class="btn" href="mailto:support@battletown.store">support@battletown.store</a>
-            <a class="btn btn-ghost" href="/rules/">Rules, Terms &amp; Privacy</a>
-          </div>
-        </div>
-      </div>
-    </section>
-"""
-
 # ---------------------------------------------------------------- What's new
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
@@ -1740,8 +1611,6 @@ page("/maps/", "Maps", "BattleTown's official Maps, and how to build your own Ma
 page("/store/", "Store", "The BattleTown store: BattleBucks, XP Boosts, Class Collections and bundles, with checkout by Tebex.", STORE_BODY, scripts=("/assets/js/store.js",),
      image=share("store"), image_alt="The BattleTown store")
 page("/store/thanks/", "Thank you", "Thanks for supporting BattleTown. Your purchase is on its way to your account.", THANKS_BODY)
-page("/parents/", "For parents", "A parent's guide to BattleTown: age 13+, chat filter and reporting, optional voice chat, what the store sells and costs, privacy, and how to reach us.", PARENTS_BODY,
-     image=share("store"), image_alt="BattleTown: a parent's guide")
 page("/whats-new/", "What's new", "What's new on the BattleTown Minecraft server: class reworks, match rule changes, new features and fixes, newest first.", WHATS_NEW_BODY,
      image=share("modes"), image_alt="What's new on BattleTown")
 page("/rules/", "Rules & Terms", "BattleTown Server Rules, Terms of Service and Privacy Policy.", RULES_BODY)

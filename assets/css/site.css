@@ -2177,15 +2177,6 @@ html { overflow-x: clip; }
   font-size: 0.78rem; letter-spacing: 0.06em; color: #e8e2d4; text-shadow: none;
 }
 
-/* For parents */
-.parents { max-width: 52em; display: grid; gap: 34px; }
-.parents ul { padding-left: 1.2em; margin: 0.5em 0; }
-.parents li { margin: 0.35em 0; }
-.price-list { list-style: none; padding: 0 !important; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.price-list li { margin: 0 !important; padding: 12px 16px; border-radius: 10px; background: var(--bg-raised); border: 1px solid rgba(245, 184, 46, 0.25); }
-.price-list strong { display: block; color: var(--gold); }
-.price-list span { color: var(--muted); font-size: 0.95rem; }
-
 /* What's new */
 .updates { display: grid; gap: 22px; max-width: 52em; }
 .update time { display: inline-block; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
