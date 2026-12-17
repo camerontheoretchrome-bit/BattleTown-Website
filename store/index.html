@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.css?v=e6392324">
+  <link rel="stylesheet" href="/assets/css/site.css?v=233698cf">
   <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.BT_READY)document.documentElement.classList.remove("js")},4000);</script>
   
 </head>
@@ -54,54 +54,74 @@
   </header>
 
   <main id="main">
-    <section class="page-head">
-      <img class="page-head-art" src="/assets/img/photos/hub/square.webp" srcset="/assets/img/photos/hub/square-thumb.webp 640w, /assets/img/photos/hub/square-md.webp 1280w, /assets/img/photos/hub/square.webp 1920w, /assets/img/photos/hub/square-xl.webp 2560w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
-      <div class="wrap reveal">
-        <span class="eyebrow">Store</span>
-        <h1>The BattleTown Store</h1>
-        <p class="lead">BattleBucks, XP Boosts, Class Collections and bundles. Checkout is run by Tebex, our payment partner, so we never see your card details. Everything is delivered to your account on <code>play.battletown.store</code>.</p>
+    <section class="page-head store-hero">
+      <img class="page-head-art" src="/assets/img/photos/hub/square.webp" srcset="/assets/img/photos/hub/square-thumb.webp 640w, /assets/img/photos/hub/square-md.webp 1280w, /assets/img/photos/hub/square.webp 1920w, /assets/img/photos/hub/square-xl.webp 2560w" sizes="100vw" alt="" width="1920" height="1080">
+      <div class="wrap store-hero-grid">
+        <div class="store-hero-copy reveal">
+          <span class="eyebrow">Store</span>
+          <h1>The BattleTown Store</h1>
+          <p class="lead">BattleBucks, XP Boosts, Class Collections and limited-time bundles, delivered straight to your account on <code>play.battletown.store</code>.</p>
+          <a class="store-deal" id="store-deal" href="#store-app" hidden></a>
+          <ul class="store-trust">
+            <li>Secure checkout by Tebex</li>
+            <li>We never see your card</li>
+            <li>Delivered to your account</li>
+          </ul>
+        </div>
+        <div class="store-fan" aria-hidden="true">
+        <img class="fan-card fan-1" src="/assets/img/store/17146b883d68-480.webp" srcset="/assets/img/store/17146b883d68-480.webp 480w, /assets/img/store/17146b883d68-960.webp 960w" sizes="(max-width: 700px) 34vw, 280px" alt="" width="480" height="480" fetchpriority="high">
+        <img class="fan-card fan-2" src="/assets/img/store/8b1fe09f0aa6-480.webp" srcset="/assets/img/store/8b1fe09f0aa6-480.webp 480w, /assets/img/store/8b1fe09f0aa6-960.webp 960w" sizes="(max-width: 700px) 34vw, 280px" alt="" width="480" height="480" fetchpriority="high">
+        <img class="fan-card fan-3" src="/assets/img/store/56d8e72d8bdc-480.webp" srcset="/assets/img/store/56d8e72d8bdc-480.webp 480w, /assets/img/store/56d8e72d8bdc-960.webp 960w" sizes="(max-width: 700px) 34vw, 280px" alt="" width="480" height="480" fetchpriority="high">
+        </div>
       </div>
     </section>
 
-    <section class="section-tight">
+    <section class="section-tight store-section">
       <div class="wrap">
+        <script type="application/json" id="store-art">{"https://dunb17ur4ymx4.cloudfront.net/packages/images/0766ea96f53795ec6a779dfd1a2745916de12fc9.png":{"sm":"/assets/img/store/3d0501bdf808-480.webp","lg":"/assets/img/store/3d0501bdf808-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/0b73fecd3ce760b6b2115189fb3641b4a0022d87.png":{"sm":"/assets/img/store/7caa05e0ff95-480.webp","lg":"/assets/img/store/7caa05e0ff95-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/3f35ae3e51196b60ab27c0c5489659cdcbbe6cce.png":{"sm":"/assets/img/store/187b23690bfe-480.webp","lg":"/assets/img/store/187b23690bfe-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/41ec8cc573387d4a5041715bccea3f72aab21ab4.png":{"sm":"/assets/img/store/701b4c13762f-480.webp","lg":"/assets/img/store/701b4c13762f-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/4ae1991e12bcc5bff9a2415fc4fb7eec1448c53f.png":{"sm":"/assets/img/store/56d8e72d8bdc-480.webp","lg":"/assets/img/store/56d8e72d8bdc-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/4d05bad2155712b181db90fdc70718495e5fa287.png":{"sm":"/assets/img/store/671436a80eff-480.webp","lg":"/assets/img/store/671436a80eff-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/4faab72c07d80510ec8a8dc15c6a92cd07f674a4.png":{"sm":"/assets/img/store/f7dffd6cc331-480.webp","lg":"/assets/img/store/f7dffd6cc331-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/59b12cdcd9ed213a776195a3ab6ae927f1668df2.png":{"sm":"/assets/img/store/e2b38804cb39-480.webp","lg":"/assets/img/store/e2b38804cb39-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/5aa99a09cbd27169c61808945d025f8a8c46e4de.png":{"sm":"/assets/img/store/19448637d3e8-480.webp","lg":"/assets/img/store/19448637d3e8-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/5f242eabada182f7931337204ac15b7642da549e.png":{"sm":"/assets/img/store/cbefe59a234e-480.webp","lg":"/assets/img/store/cbefe59a234e-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/65a4e287800df814312021b83962292eaa4883af.png":{"sm":"/assets/img/store/71b068bd0fe7-480.webp","lg":"/assets/img/store/71b068bd0fe7-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/6986a0211be18380a024b0c633adb0ad99afbb75.png":{"sm":"/assets/img/store/d96301ce7a8e-480.webp","lg":"/assets/img/store/d96301ce7a8e-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/6dbf341bd1b32f13ef701ab1229c90fd912e9b9a.png":{"sm":"/assets/img/store/3db5d6c4fa3a-480.webp","lg":"/assets/img/store/3db5d6c4fa3a-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/745c6700db9547456cbd85a2eded46077d091646.png":{"sm":"/assets/img/store/6cb749cd52e3-480.webp","lg":"/assets/img/store/6cb749cd52e3-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/9c9e2f866dc291e1b08ab3bc66cbe0516b7f435d.png":{"sm":"/assets/img/store/3cf096340edb-480.webp","lg":"/assets/img/store/3cf096340edb-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/a3834cadb4ea18168c7ca4e06ddbdeb394194c53.png":{"sm":"/assets/img/store/bf9eeb80ecb1-480.webp","lg":"/assets/img/store/bf9eeb80ecb1-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/a5a75056a3c0b504e3803cf9e65f4f7f0bb224c1.png":{"sm":"/assets/img/store/14ad843096dc-480.webp","lg":"/assets/img/store/14ad843096dc-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/b6c971a411adfbe16d6756b0703953dac662de14.png":{"sm":"/assets/img/store/15852980c1fc-480.webp","lg":"/assets/img/store/15852980c1fc-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/b942ae802c54368a581609ee4ede64f81b323d6b.png":{"sm":"/assets/img/store/8f65b8db54b7-480.webp","lg":"/assets/img/store/8f65b8db54b7-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/bb20f11f9d8271331ab166389550ea74fda86520.png":{"sm":"/assets/img/store/e5541b5455c7-480.webp","lg":"/assets/img/store/e5541b5455c7-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/c3c69013b412001f32058f29b76a5a960056f0fc.png":{"sm":"/assets/img/store/427d6563be13-480.webp","lg":"/assets/img/store/427d6563be13-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/c4308cd5ede0afc178540b2f3fe3c1567e8faafe.png":{"sm":"/assets/img/store/17146b883d68-480.webp","lg":"/assets/img/store/17146b883d68-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/c5a63cc7e72bf05bfb50576311abca1f37ab1bdd.png":{"sm":"/assets/img/store/8707cadb3339-480.webp","lg":"/assets/img/store/8707cadb3339-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/d97cb659477931fd4c72170620a6a4a5a1ae2af6.png":{"sm":"/assets/img/store/686dbac46be9-480.webp","lg":"/assets/img/store/686dbac46be9-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/db445e0071db18253db3ef841ef76d679a6261d8.png":{"sm":"/assets/img/store/8ed1374877eb-480.webp","lg":"/assets/img/store/8ed1374877eb-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/e22efc6342e9b5181a8de14ff13db4b8f0366c9e.png":{"sm":"/assets/img/store/8c388a2a38db-480.webp","lg":"/assets/img/store/8c388a2a38db-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/e31facb4508f20061092af2bb654cbe27de223d3.png":{"sm":"/assets/img/store/fe2a35af3189-480.webp","lg":"/assets/img/store/fe2a35af3189-960.webp","w":960,"h":540},"https://dunb17ur4ymx4.cloudfront.net/packages/images/ec8a76da5c562c301734af691a2ca40f7bd4ccdf.png":{"sm":"/assets/img/store/0717d648c5f5-480.webp","lg":"/assets/img/store/0717d648c5f5-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/f2aaf159b2a8ed18dd8478fc525d4cc60678260a.png":{"sm":"/assets/img/store/8b1fe09f0aa6-480.webp","lg":"/assets/img/store/8b1fe09f0aa6-960.webp","w":960,"h":960},"https://dunb17ur4ymx4.cloudfront.net/packages/images/f5f0b8577eaef7cb53894ddf343ecffae78db27f.png":{"sm":"/assets/img/store/8399369c138b-480.webp","lg":"/assets/img/store/8399369c138b-960.webp","w":960,"h":960}}</script>
         <!-- Filled by assets/js/store.js from Tebex Headless when a webstore token is set in config.js. -->
         <div id="store-app" hidden>
           <form class="store-name" id="store-name-form" autocomplete="on">
-            <label for="store-name">Your Minecraft name</label>
-            <div class="store-name-row">
-              <input id="store-name" name="username" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="e.g. Steve" required>
-              <button class="copy-btn" type="submit">Use this name</button>
+            <span class="store-head" id="store-head" aria-hidden="true"></span>
+            <div class="store-name-body">
+              <label for="store-name">Who's it for?</label>
+              <div class="store-name-row">
+                <input id="store-name" name="username" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Minecraft name, e.g. Steve" required>
+                <button class="copy-btn" type="submit">Use this name</button>
+              </div>
+              <p class="store-name-status" id="store-name-status" aria-live="polite">Type the Minecraft: Java Edition name that should get the items. Buying a gift? Type your friend's name.</p>
             </div>
-            <p class="store-name-status" id="store-name-status" aria-live="polite">Purchases go to this Minecraft: Java Edition account.</p>
           </form>
 
           <p class="store-message" id="store-message" role="alert" hidden></p>
 
+          <nav class="store-cats" id="store-cats" aria-label="Store sections"></nav>
+
           <div class="store-layout">
             <div class="store-main">
-              <nav class="store-cats" id="store-cats" aria-label="Store sections"></nav>
               <div id="store-shelves"><p class="store-loading">Loading the store…</p></div>
-              <noscript><p class="lead">The store loads from Tebex, which needs JavaScript. Turn it on to shop.</p></noscript>
             </div>
 
             <aside class="basket" id="basket" aria-label="Basket">
-              <h2>Basket</h2>
+              <div class="basket-head"><h2>Basket</h2><span class="basket-count" id="basket-count">0</span></div>
+              <p class="basket-for" id="basket-note"></p>
               <ul class="basket-items" id="basket-items"></ul>
+              <p class="basket-save" id="basket-save" hidden></p>
               <p class="basket-total-row"><span>Total</span> <strong id="basket-total"></strong></p>
               <button class="btn basket-checkout" id="basket-checkout" type="button" disabled>Checkout</button>
-              <p class="basket-note" id="basket-note"></p>
-              <p class="basket-note">Taxes are added at checkout. Purchases are covered by the <a href="/rules/#terms">Terms of Service</a>.</p>
+              <p class="basket-note">Prices are in Canadian dollars. Taxes are added at checkout. Purchases are covered by the <a href="/rules/#terms">Terms of Service</a>.</p>
             </aside>
           </div>
 
           <a class="btn basket-bar" id="basket-bar" href="#basket">Basket</a>
+
+          <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-dialog-title"></dialog>
         </div>
 
         <div class="callout" id="store-coming-soon">
           <p><strong>Buy in game.</strong> Join <code>play.battletown.store</code> and type <code>/store</code>. Checkout is handled by Tebex, and we never see your card details.</p>
         </div>
-        <noscript><p>The store needs JavaScript. You can also buy in game with <code>/store</code>.</p></noscript>
+        <noscript><p>The store loads from Tebex, which needs JavaScript. You can also buy in game with <code>/store</code>.</p></noscript>
       </div>
     </section>
 
@@ -133,6 +153,6 @@
   <script>window.goatcounter={path:location.pathname};</script>
   <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
-  <script src="/assets/js/store.js?v=7b777363"></script>
+  <script src="/assets/js/store.js?v=2a4012ff"></script>
 </body>
 </html>

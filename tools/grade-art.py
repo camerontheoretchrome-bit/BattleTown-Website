@@ -147,29 +147,6 @@ def gold_title(text, size, width):
     return canvas.resize((int(canvas.size[0] * scale), int(canvas.size[1] * scale)), Image.LANCZOS)
 
 
-def bundles_banner():
-    """Battle Bundles banner (16:7): the Deals hall blurred into bokeh, the
-    Winterfest bundle art feathered into the middle, and a new gold title."""
-    width, height = 1600, 700
-    base = Image.open(os.path.join(ART, "DEALS", "CATEGORY - DEALS.png")).convert("RGB")
-    base = crop_to(base, width, height).filter(ImageFilter.GaussianBlur(16))
-    base = Image.fromarray((np.asarray(base).astype(np.float32) * 0.7).astype(np.uint8))
-    back = grade(base, "#F5B82E").convert("RGBA")
-
-    # Winterfest art, feathered at the edges so it melts into the hall.
-    piece = crop_to(Image.open(os.path.join(ART, "DEALS", "Winterfest.png")).convert("RGB"), 1000, 470)
-    feather = Image.new("L", piece.size, 0)
-    ImageDraw.Draw(feather).rounded_rectangle([40, 30, piece.width - 40, piece.height - 30], 60, fill=255)
-    piece = piece.convert("RGBA")
-    piece.putalpha(feather.filter(ImageFilter.GaussianBlur(28)))
-    back.alpha_composite(piece, ((width - piece.width) // 2, height - piece.height - 10))
-
-    title = gold_title("BATTLE BUNDLES", 190, 1440)
-    back.alpha_composite(title, ((width - title.width) // 2, 10))
-    back.convert("RGB").save(os.path.join(OUT, "art", "cat-bundles.webp"), quality=86, method=6)
-    print("built cat-bundles")
-
-
 def crop_to(im, width, height):
     """Scale to cover width x height, then centre-crop."""
     scale = max(width / im.width, height / im.height)
@@ -212,6 +189,5 @@ def favicon():
 
 if __name__ == "__main__":
     classes()
-    bundles_banner()
     social_card()
     favicon()

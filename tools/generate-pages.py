@@ -1141,54 +1141,103 @@ MAPS_BODY = f"""    <section class="page-head">
 
 # ---------------------------------------------------------------- Store
 
-STORE_BODY = f"""    <section class="page-head">
-      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp")} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
-      <div class="wrap reveal">
-        <span class="eyebrow">Store</span>
-        <h1>The BattleTown Store</h1>
-        <p class="lead">BattleBucks, XP Boosts, Class Collections and bundles. Checkout is run by Tebex, our payment partner, so we never see your card details. Everything is delivered to your account on <code>{ADDRESS}</code>.</p>
+def store_art():
+    """tools/store-art.json (made by tools/store-art.py): web-sized copies of the Tebex product pictures."""
+    try:
+        return json.load(open(os.path.join(SITE, "tools", "store-art.json")))
+    except (OSError, ValueError):
+        return {}
+
+
+STORE_ART = store_art()
+
+
+def store_pick(name, highest=False):
+    """The picture of the named package (the dearest one when several share the name)."""
+    hits = sorted((v for v in STORE_ART.values() if v.get("name") == name), key=lambda v: v.get("price") or 0)
+    return (hits[-1] if highest else hits[0]) if hits else None
+
+
+def store_fan():
+    """Three product pictures fanned beside the Store heading."""
+    cards = [store_pick("Knight Collection"), store_pick("Battle Bucks", highest=True), store_pick("x10 XP Boost")]
+    out = []
+    for i, c in enumerate(cards, 1):
+        if c:
+            out.append(f'<img class="fan-card fan-{i}" src="{c["sm"]}" srcset="{c["sm"]} 480w, {c["lg"]} 960w" '
+                       f'sizes="(max-width: 700px) 34vw, 280px" alt="" width="480" height="480" fetchpriority="high">')
+    return "\n        ".join(out)
+
+
+STORE_ART_JSON = json.dumps({u: {k: v[k] for k in ("sm", "lg", "w", "h")} for u, v in STORE_ART.items()},
+                            separators=(",", ":"))
+
+STORE_BODY = f"""    <section class="page-head store-hero">
+      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp")} sizes="100vw" alt="" width="1920" height="1080">
+      <div class="wrap store-hero-grid">
+        <div class="store-hero-copy reveal">
+          <span class="eyebrow">Store</span>
+          <h1>The BattleTown Store</h1>
+          <p class="lead">BattleBucks, XP Boosts, Class Collections and limited-time bundles, delivered straight to your account on <code>{ADDRESS}</code>.</p>
+          <a class="store-deal" id="store-deal" href="#store-app" hidden></a>
+          <ul class="store-trust">
+            <li>Secure checkout by Tebex</li>
+            <li>We never see your card</li>
+            <li>Delivered to your account</li>
+          </ul>
+        </div>
+        <div class="store-fan" aria-hidden="true">
+        {store_fan()}
+        </div>
       </div>
     </section>
 
-    <section class="section-tight">
+    <section class="section-tight store-section">
       <div class="wrap">
+        <script type="application/json" id="store-art">{STORE_ART_JSON}</script>
         <!-- Filled by assets/js/store.js from Tebex Headless when a webstore token is set in config.js. -->
         <div id="store-app" hidden>
           <form class="store-name" id="store-name-form" autocomplete="on">
-            <label for="store-name">Your Minecraft name</label>
-            <div class="store-name-row">
-              <input id="store-name" name="username" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="e.g. Steve" required>
-              <button class="copy-btn" type="submit">Use this name</button>
+            <span class="store-head" id="store-head" aria-hidden="true"></span>
+            <div class="store-name-body">
+              <label for="store-name">Who's it for?</label>
+              <div class="store-name-row">
+                <input id="store-name" name="username" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Minecraft name, e.g. Steve" required>
+                <button class="copy-btn" type="submit">Use this name</button>
+              </div>
+              <p class="store-name-status" id="store-name-status" aria-live="polite">Type the Minecraft: Java Edition name that should get the items. Buying a gift? Type your friend's name.</p>
             </div>
-            <p class="store-name-status" id="store-name-status" aria-live="polite">Purchases go to this Minecraft: Java Edition account.</p>
           </form>
 
           <p class="store-message" id="store-message" role="alert" hidden></p>
 
+          <nav class="store-cats" id="store-cats" aria-label="Store sections"></nav>
+
           <div class="store-layout">
             <div class="store-main">
-              <nav class="store-cats" id="store-cats" aria-label="Store sections"></nav>
               <div id="store-shelves"><p class="store-loading">Loading the store…</p></div>
-              <noscript><p class="lead">The store loads from Tebex, which needs JavaScript. Turn it on to shop.</p></noscript>
             </div>
 
             <aside class="basket" id="basket" aria-label="Basket">
-              <h2>Basket</h2>
+              <div class="basket-head"><h2>Basket</h2><span class="basket-count" id="basket-count">0</span></div>
+              <p class="basket-for" id="basket-note"></p>
               <ul class="basket-items" id="basket-items"></ul>
+              <p class="basket-save" id="basket-save" hidden></p>
               <p class="basket-total-row"><span>Total</span> <strong id="basket-total"></strong></p>
               <button class="btn basket-checkout" id="basket-checkout" type="button" disabled>Checkout</button>
-              <p class="basket-note" id="basket-note"></p>
-              <p class="basket-note">Taxes are added at checkout. Purchases are covered by the <a href="/rules/#terms">Terms of Service</a>.</p>
+              <p class="basket-note">Prices are in Canadian dollars. Taxes are added at checkout. Purchases are covered by the <a href="/rules/#terms">Terms of Service</a>.</p>
             </aside>
           </div>
 
           <a class="btn basket-bar" id="basket-bar" href="#basket">Basket</a>
+
+          <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-dialog-title"></dialog>
         </div>
 
         <div class="callout" id="store-coming-soon">
           <p><strong>Buy in game.</strong> Join <code>{ADDRESS}</code> and type <code>/store</code>. Checkout is handled by Tebex, and we never see your card details.</p>
         </div>
-        <noscript><p>The store needs JavaScript. You can also buy in game with <code>/store</code>.</p></noscript>
+        <noscript><p>The store loads from Tebex, which needs JavaScript. You can also buy in game with <code>/store</code>.</p></noscript>
       </div>
     </section>
 """
@@ -1518,7 +1567,7 @@ RULES_BODY = f"""    <section class="page-head">
         <p>battletown.store is a plain website hosted on GitHub Pages. It sets no cookies and has no ads. GitHub may log your IP address when you visit, to run and protect its service.</p>
         <p>The home page asks mcsrvstat.us, a public server-status service, whether the BattleTown server is online, so your browser contacts that service when you visit it.</p>
         <p>The Store page talks to Tebex to show what's for sale and to keep your basket. It sends Tebex the Minecraft name you type there, and your browser remembers that name and your basket on your own device. Payment happens on Tebex's checkout, under Tebex's own terms and privacy policy.</p>
-        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards and the home page's podium and online list) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
+        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium and online list, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
         <p>The home page and Leaderboards show who is on the server right now, the same names the Minecraft server list shows, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
         {GOATCOUNTER_PRIVACY}
         <p>If you turn on the music, your browser remembers that for the rest of your visit. Music never plays until you tap it.</p>
