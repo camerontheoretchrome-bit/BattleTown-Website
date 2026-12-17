@@ -1022,8 +1022,10 @@ MAP_SIZES = [("Micro", 64, "$100,000"), ("Mini", 96, "$300,000"), ("Small", 144,
              ("Medium", 216, "$5,000,000"), ("Large", 288, "$10,000,000"), ("Huge", 388, "$20,000,000")]
 
 def map_facts():
-    """{map id: (size word, width, depth, lethal fall)} from maps.yml, arenas.yml and the WorldGuard play regions,
-    sized exactly as the map vote does (mapvote/MapSize.java: under 40,000 blocks² Small, under 120,000 Medium).
+    """{map id: (buy size, width, depth, lethal fall, big for the vote)} from maps.yml, arenas.yml and the WorldGuard
+    play regions. The size word is the Map size players buy (MAP_SIZES, Micro to Huge) whose square is nearest the
+    play area (the side of a square of the same area); anything past Huge is Huge. "Big for the vote" is the map
+    vote's own Large (mapvote/MapSize.java: 120,000 blocks² and up), which small fights skip.
     Empty when the server files aren't on this machine; the cards then show names only."""
     import yaml
     try:
@@ -1041,19 +1043,30 @@ def map_facts():
             continue
         w = region["max"]["x"] - region["min"]["x"] + 1
         d = region["max"]["z"] - region["min"]["z"] + 1
-        size = "Small" if w * d < 40_000 else "Medium" if w * d < 120_000 else "Large"
-        out[mid] = (size, w, d, bool(m.get("lethal-out-of-bounds")))
+        side = (w * d) ** 0.5
+        size = min(MAP_SIZES, key=lambda sz: abs(sz[1] - side))[0]
+        out[mid] = (size, w, d, bool(m.get("lethal-out-of-bounds")), w * d >= 120_000)
     return out
 
 
 MAP_FACTS = map_facts()
 
 
+def vote_skip_line():
+    """The maps small fights skip in the vote, named from the same facts, so the line can't drift from the cards."""
+    big = [m for m in MAPS if (MAP_FACTS.get(MAP_IDS[m]) or (0, 0, 0, 0, False))[4]]
+    if not big:
+        return "."
+    names = " and ".join(big) if len(big) <= 2 else ", ".join(big[:-1]) + " and " + big[-1]
+    return (f". Small fights (Duels, 2v2 and lobbies of four or fewer) skip the biggest arenas, {names}, "
+            "so nobody spends a round hunting for one opponent.")
+
+
 def map_label(m):
     f = MAP_FACTS.get(MAP_IDS[m])
     if not f:
         return f"<span>{m}</span>"
-    size, w, d, lethal = f
+    size, w, d, lethal, _ = f
     fall = '<i class="map-warn">Falling off is deadly</i>' if lethal else ""
     return (f'<b class="map-size is-{size.lower()}">{size}</b>{fall}'
             f'<span>{m}<em class="map-meta">{w} × {d} blocks</em></span>')
@@ -1084,7 +1097,7 @@ MAPS_BODY = f"""    <section class="page-head">
     <section class="section-tight">
       <div class="wrap">
         <h2 class="reveal">Official Maps</h2>
-        <p class="lead reveal" style="margin-top: 0">Each Map is Small, Medium or Large. Small fights (Duels, 2v2 and lobbies of four or fewer) only vote between Small and Medium Maps, so nobody spends a round hunting for one opponent.</p>
+        <p class="lead reveal" style="margin-top: 0">Each Map's size badge matches the Map sizes you can buy, from Micro to Huge{vote_skip_line()}</p>
         <div class="map-grid">
 {map_cards}
         </div>
@@ -1541,7 +1554,7 @@ WHATS_NEW = [
     ("2026-12-16", "Class reworks and smarter matches", [
         ("Duels", "Duels are now <strong>first to 3 rounds</strong>. A round that keeps ending level is settled by damage dealt, then a 60-second sudden death where the next hit wins. No more coin flips."),
         ("Free For All", "The kill target fits the lobby: 10 kills with 3–4 players, 15 with 5–8."),
-        ("Map vote", "Small fights (Duels, 2v2 and lobbies of four or fewer) only vote between Small and Medium Maps. See each Map's size on the <a href=\"/maps/\">Maps page</a>."),
+        ("Map vote", "Small fights (Duels, 2v2 and lobbies of four or fewer) skip the biggest arenas. See every Map's size, Micro to Huge, on the <a href=\"/maps/\">Maps page</a>."),
         ("Parties", "Parties can now queue Free For All and Last Alive together, as well as Team Deathmatch."),
         ("Know what hit you", "A death recap shows who hurt you and with what, with a tip for beating the class that downed you. The kill feed shows team colours, the finishing move and Team Deathmatch assists, and every fighter's nameplate shows their class."),
         ("Your stats", "Profile → Stats → By Class shows your record with each class. New Duel achievement: Quick Draw, for winning a Duel in under 90 seconds."),
