@@ -153,6 +153,19 @@
     return MAPS[id] || id.replace(/[_-]+/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
   }
 
+  // Match times are published as the day only (child privacy).
+  function day(ms) {
+    var then = new Date(ms), now = new Date();
+    var d = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000);
+    if (d <= 0) {
+      return "today";
+    }
+    if (d === 1) {
+      return "yesterday";
+    }
+    return d + " days ago";
+  }
+
   function ago(ms) {
     var minutes = Math.max(0, Math.round((Date.now() - ms) / 60000));
     if (minutes < 1) {
@@ -196,18 +209,10 @@
 
   document.querySelectorAll("[data-online-now]").forEach(function (box) {
     onSummary(function (doc) {
-      var people = (doc && doc.onlinePlayers) || [];
-      var list = box.querySelector("ul");
-      list.innerHTML = "";
-      box.hidden = !people.length;
-      people.forEach(function (p) {
-        var li = el("li");
-        var link = nameLink(p.name, p.profile, "online-name");
-        link.prepend(head(p.name));
-        li.appendChild(link);
-        list.appendChild(li);
-      });
-      box.querySelector("[data-online-count]").textContent = people.length === 1 ? "1 player" : people.length + " players";
+      // Only the count is public: no names (child privacy).
+      var count = (doc && typeof doc.online === "number") ? doc.online : 0;
+      box.hidden = count < 1;
+      box.querySelector("[data-online-count]").textContent = count === 1 ? "1 player" : count + " players";
     });
   });
 
@@ -245,13 +250,8 @@
         li.appendChild(what);
 
         var meta = el("p", "match-meta");
-        var bits = [clock(m.durationSeconds), m.players + " fighters", ago(m.endedAt)];
+        var bits = [clock(m.durationSeconds), m.players + " fighters", day(m.endedAt)];
         meta.textContent = bits.join(" · ");
-        if (m.topPlayer) {
-          meta.appendChild(document.createTextNode(" · Top: "));
-          meta.appendChild(nameLink(m.topPlayer.name, m.topPlayer.profile));
-          meta.appendChild(document.createTextNode(" (" + m.topPlayer.kills + " " + (m.topPlayer.kills === 1 ? "kill" : "kills") + ")"));
-        }
         li.appendChild(meta);
         list.appendChild(li);
       });
@@ -634,7 +634,6 @@
     tiles.appendChild(tile(number(p.matches), "Matches"));
     tiles.appendChild(tile(number(p.assists), "Assists"));
     tiles.appendChild(tile(number(p.deaths), "Deaths"));
-    tiles.appendChild(tile(hours(p.playtimeSeconds), "Played"));
     profileRoot.appendChild(tiles);
 
     var cols = el("div", "profile-cols");
