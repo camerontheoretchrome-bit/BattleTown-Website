@@ -140,7 +140,7 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{full_title}</title>
   <meta name="description" content="{html.escape(description)}">
   <meta name="theme-color" content="#07070a">
