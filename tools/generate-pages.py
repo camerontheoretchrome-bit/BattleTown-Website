@@ -27,6 +27,7 @@ SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN_SRC = os.path.expanduser("~/Documents/BattleTown-Plugin/src/main/java/me/camerontheoret/battletown")
 RULES_JAVA = os.path.join(PLUGIN_SRC, "hub/rules/RulesDocuments.java")
 CLASS_CARDS_JAVA = os.path.join(PLUGIN_SRC, "classhall/ClassCards.java")
+CLASS_COMBOS_JAVA = os.path.join(PLUGIN_SRC, "classhall/ClassCombos.java")
 CLASSES_YML = os.path.expanduser("~/Documents/BattleTown-Server/plugins/BattleTown/classes.yml")
 SITE_URL = "https://battletown.store"
 MAPS_YML = os.path.expanduser("~/Documents/BattleTown-Server/plugins/BattleTown/maps.yml")
@@ -303,6 +304,13 @@ def fill_card_numbers(text):
         return _seconds(value) if key in CARD_SECONDS else _hearts(value * dial)
 
     return re.sub(r"\{([a-z_]+)\}", one, text)
+
+
+def parse_class_combos():
+    """What each class's abilities do when they meet another's: the COMBOS part of the class page in game."""
+    src = open(CLASS_COMBOS_JAVA).read()
+    return {m.group(1): [java_string(x) for x in _strings(m.group(2))]
+            for m in re.finditer(r'"([a-z]+)", List\.of\((.*?)\)(?=,\s*"[a-z]+", List|\s*\);)', src, re.S)}
 
 
 def parse_class_cards():
@@ -1391,6 +1399,17 @@ def ability_cooldown(c, k):
     return f'<em class="cooldown">{("%g" % cd)} sec cooldown</em>'
 
 
+def class_combos(c):
+    lines = COMBOS.get(c["id"], [])
+    if not lines:
+        return ""
+    return ("\n            <h2 style=\"margin-top: 28px\">Combos</h2>\n            <ul class=\"abilities abilities-big\">"
+            + "".join(f"<li><span>{html.escape(x)}</span></li>" for x in lines) + "</ul>")
+
+
+COMBOS = parse_class_combos()
+
+
 def class_page(i, c):
     prev_c, next_c = CARDS[i - 1], CARDS[(i + 1) % len(CARDS)]
     abilities = "".join(
@@ -1427,7 +1446,7 @@ def class_page(i, c):
         <div class="class-detail">
           <div class="reveal">
             <h2>Abilities</h2>
-            <ul class="abilities abilities-big">{abilities}{passives}</ul>
+            <ul class="abilities abilities-big">{abilities}{passives}</ul>{class_combos(c)}
           </div>
           <div class="reveal" style="--delay: 0.1s">
             <h2>Kit</h2>
@@ -1618,6 +1637,14 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
+    ("2026-12-22", "Faster fights, class combos and settling it", [
+        ("Every class hits harder", "Dashes, dives and shots are faster, and the screen kicks and flashes at the moment a big hit lands. The <a href='/classes/acrobat/'>Acrobat</a>'s Meteor Strike now comes down like a meteor."),
+        ("Combos", "Abilities now react to each other. Light a poison cloud with a Fireball, shatter a chilled foe with Fault Line, or ride a Lancer's charge through a Crystal Wall. Each class page lists its own."),
+        ("Hub sparring", "Hit another player in the Hub to spar, first to 10, no damage. Then both crouch twice to settle it in a private Duel. The game keeps the score between the two of you."),
+        ("Respect", "Good fight? After a match, give one opponent Respect. It shows on their profile."),
+        ("Weapon stories", "Your class weapon remembers what you did with it in public matches. Hover over it to see."),
+        ("Building", "After a test, press Fight Map: the floor glows where the fighting was, red where it was busiest."),
+    ]),
     ("2026-12-16", "Class reworks and smarter matches", [
         ("Duels", "Duels are now <strong>first to 3 rounds</strong>. A round that keeps ending level is settled by damage dealt, then a 60-second sudden death where the next hit wins. No more coin flips."),
         ("Free For All", "The kill target fits the lobby: 10 kills with 3–4 players, 15 with 5–8."),
