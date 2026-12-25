@@ -6,7 +6,7 @@ The public website at **https://battletown.store**, served by GitHub Pages from 
 
 | URL | File | What it shows |
 |---|---|---|
-| `/` | `index.html` | Logo, `play.battletown.store` with a copy button, Java 26.3 and 26.4, alpha date, Discord |
+| `/` | `index.html` | Logo, `play.battletown.store` with a copy button, Java 26.3 or newer, alpha date, Discord |
 | `/classes/` | `classes/index.html` | The 16 classes |
 | `/modes/` | `modes/index.html` | Duel, Free For All, Team Deathmatch, Last Alive |
 | `/maps/` | `maps/index.html` | Official Maps, building your own Map, Map sizes |
