@@ -106,6 +106,7 @@
         .sort(byOrder);
       state.categories.forEach(function (category) {
         category.packages.sort(byOrder);
+        category.packages.forEach(withoutEndedSale);
       });
     });
   }
@@ -383,7 +384,7 @@
         var head = document.createElement("div");
         head.className = "shelf-head";
         head.appendChild(heading);
-        if (kind === "bundle") {
+        if (kind === "bundle" && category.packages.some(wasPrice)) {
           head.appendChild(text("span", "Limited time", "shelf-tag"));
         }
         section.appendChild(head);
@@ -901,6 +902,16 @@
       return 0;
     }
     return Math.round((pkg.base_price + pkg.discount) * 100) / 100;
+  }
+
+  // Once Tebex takes the discount off, the words about the sale go too, even if the description still has them.
+  function withoutEndedSale(pkg) {
+    if (!wasPrice(pkg) && pkg.description) {
+      pkg.description = pkg.description
+        .replace(/^\s*<p>[^<]*(?:% off|\bsale\b)[^<]*<\/p>\s*/i, "")
+        .replace(/After the sale, (\w)/g, function (all, letter) { return letter.toUpperCase(); });
+    }
+    return pkg;
   }
 
   // The sale line a bundle's description opens with ("Winterfest Sale: 50% OFF, ...").
