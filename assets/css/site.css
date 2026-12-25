@@ -1303,7 +1303,7 @@ html:not(.js) .slide-views { display: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: min(260px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
   padding: 6px 14px 6px 6px;
   border-radius: 999px;
   border: 1px solid rgba(245, 184, 46, 0.5);
@@ -1317,7 +1317,7 @@ html:not(.js) .slide-views { display: none; }
   font-weight: 800;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.3s, transform 0.2s, opacity 0.3s;
+  transition: border-color 0.3s, transform 0.2s, opacity 0.3s, gap 0.25s, padding 0.25s;
 }
 
 .music:hover { border-color: var(--gold); transform: translateY(-2px); }
@@ -1343,14 +1343,17 @@ html:not(.js) .slide-views { display: none; }
 
 @keyframes bar { 50% { height: 14px; } }
 
-.music-label { min-width: 0; line-height: 1.25; max-width: 200px; transition: max-width 0.4s var(--ease-out), opacity 0.3s; }
+/* The words are never seen cut: they show only once the pill is fully open, and are gone before it closes. */
+.music-label { min-width: 0; line-height: 1.25; max-width: 15rem; overflow: hidden; transition: max-width 0.25s, opacity 0.15s 0.25s; }
 
 /* After the first few seconds the player shrinks to its icon until hovered. */
-.music.is-compact { padding-right: 6px; gap: 0; }
-.music.is-compact .music-label { max-width: 0; opacity: 0; overflow: hidden; }
-.music.is-compact:hover, .music.is-compact:focus-visible { padding-right: 14px; gap: 10px; }
-.music.is-compact:hover .music-label, .music.is-compact:focus-visible .music-label { max-width: 200px; opacity: 1; }
-.music-label b, .music-label small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music.is-compact:not(:hover, :focus-visible) {
+  padding-right: 6px;
+  gap: 0;
+  transition: border-color 0.3s, transform 0.2s, opacity 0.3s, gap 0.25s 0.15s, padding 0.25s 0.15s;
+}
+.music.is-compact:not(:hover, :focus-visible) .music-label { max-width: 0; opacity: 0; transition: opacity 0.15s, max-width 0.25s 0.15s; }
+.music-label b, .music-label small { display: block; white-space: nowrap; }
 .music-label small { color: var(--muted); font-weight: 600; font-size: 0.72rem; }
 
 /* ---------- Store (Tebex Headless) ---------- */

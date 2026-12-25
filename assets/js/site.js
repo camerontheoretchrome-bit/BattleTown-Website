@@ -494,7 +494,6 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
   music.setAttribute("aria-label", "Play BattleTown music");
   music.innerHTML = '<span class="music-icon"><span class="bars"><i></i><i></i><i></i><i></i></span></span>' +
     '<span class="music-label"><b>Play the soundtrack</b><small>BattleTown Hub music</small></span>';
-  document.body.appendChild(music);
 
   // Phones start with just the icon; bigger screens show the label first.
   if (window.innerWidth <= 820) {
@@ -509,6 +508,7 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
   } else {
     setTimeout(function () { music.classList.add("is-compact"); }, 6000);
   }
+  document.body.appendChild(music); // after its size is set, so phones never see it shrink
 
   var audio = new Audio();
   audio.preload = "none";
