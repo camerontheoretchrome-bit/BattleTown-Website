@@ -6,6 +6,7 @@
   <title>Necromancer · BattleTown</title>
   <meta name="description" content="Necromancer: Soul Collector in BattleTown&#x27;s Mages Hall. Kills give Souls. Spend 1 to drain, 2 to get back up.">
   <meta name="theme-color" content="#07070a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Necromancer · BattleTown">
   <meta property="og:description" content="Necromancer: Soul Collector in BattleTown&#x27;s Mages Hall. Kills give Souls. Spend 1 to drain, 2 to get back up.">
@@ -29,7 +30,7 @@
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.css?v=1a096e16">
+  <link rel="stylesheet" href="/assets/css/site.css?v=08ecc7ed">
   <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.BT_READY)document.documentElement.classList.remove("js")},4000);</script>
   
 </head>
@@ -39,6 +40,7 @@
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/"><img src="/assets/img/icon-96.webp" alt="" width="38" height="38">BattleTown</a>
+      <div class="header-play"><a class="btn btn-small" href="/#join">Play</a></div>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
       <nav class="nav" id="main-nav" aria-label="Main">
         <a href="/">Home</a>
@@ -128,8 +130,22 @@
 
   <script src="/assets/js/config.js?v=10a09497"></script>
   <script src="/assets/js/site.js?v=8b97f4b4"></script>
-  <script>window.goatcounter={path:location.pathname};</script>
-  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    var BT_TAGS = (location.search.match(/[?&]utm_\w+=[\w.%+-]*/g) || []).join("");
+    window.goatcounter = {
+      path: "/classes/necromancer/", title: "Necromancer · BattleTown",
+      referrer: function (r) { r = r.split("/", 3).join("/"); return r === location.origin ? "" : r && r + "/"; },
+      no_onload: BT_TAGS !== location.search
+    };
+    function BT_count() {
+      var g = window.goatcounter;
+      if (!g.no_onload || !g.filter || g.filter()) { return; }
+      if (document.hidden) { document.addEventListener("visibilitychange", BT_count, { once: true }); return; }
+      navigator.sendBeacon(g.url().split("&").filter(function (part) { return /(^|\?)(p|t|r|s|b|rnd)=/.test(part); }).join("&") +
+        (BT_TAGS && "&q=" + encodeURIComponent("?" + BT_TAGS.slice(1))));
+    }
+  </script>
+  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="BT_count()"></script>
 
 </body>
 </html>

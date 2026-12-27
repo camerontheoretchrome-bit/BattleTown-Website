@@ -97,7 +97,7 @@ h3 { font-size: 1.35rem; }
   filter: drop-shadow(0 2px 0 var(--gold-dark)) drop-shadow(0 2px 0 #5a3608);
 }
 
-h1 { font-size: clamp(2.6rem, 8vw, 5rem); }
+h1 { font-size: clamp(2.5rem, 8vw, 5rem); }
 h2 { font-size: clamp(2rem, 5.5vw, 3.4rem); }
 
 .eyebrow {
@@ -2514,6 +2514,18 @@ html { overflow-x: clip; }
 
 /* ---------- Phone pass, 27 Dec 2026 ---------- */
 
+/* Play stays beside the menu button wherever the menu is folded away. With no room for all of it (a very narrow screen,
+   or large text) it drops to a second line, which this box hides: never half a button, never the menu pushed off screen. */
+.header-play { display: none; }
+@media (max-width: 880px) {
+  .header-play { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: flex-end; height: 56px; margin-inline: -6px; padding-inline: 6px; overflow: hidden; }
+  .header-play::before { content: ""; height: 56px; }
+}
+@media (max-width: 340px) {
+  .brand { gap: 8px; font-size: 1.25rem; }
+  .header-play .btn { padding-inline: 10px; }
+}
+
 /* Class names always fit: the longest (Necromancer) sets the size. */
 .class-hero .slide-name { font-size: clamp(2rem, 12vw, 7.5rem); }
 .class-nav .btn { text-align: center; }
@@ -2550,6 +2562,9 @@ html { overflow-x: clip; }
   .hero .pill { font-size: 0.88rem; padding: 6px 13px; }
   .hero .live-row ~ .btn-row { flex-wrap: nowrap; gap: 10px; }
   .hero .live-row ~ .btn-row .btn { flex: 0 1 auto; padding: 14px 16px 13px; font-size: 1.05rem; white-space: nowrap; }
+
+  /* The class stands right of the middle of its photo: keep all of it in frame. */
+  .class-hero-img { object-position: 72% 50%; }
 
   .picker { grid-template-columns: repeat(3, 1fr); }
   .picker a span { font-size: clamp(0.66rem, 3.2vw, 0.85rem); }

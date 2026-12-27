@@ -98,8 +98,9 @@
     return m ? MODE_TITLES[m[1]] + " Champion" : t;
   }
 
+  // The page's real address. /player/NAME only gets here through the 404 page, so chat apps preview it as "Page not found".
   function profileLink(name) {
-    return "/player/" + encodeURIComponent(name);
+    return "/player/?name=" + encodeURIComponent(name);
   }
 
   function title(text) {

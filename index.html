@@ -6,6 +6,7 @@
   <title>BattleTown · Class-based PvP Minecraft Server</title>
   <meta name="description" content="BattleTown: class-based PvP arenas for Minecraft Java 26.3 or newer. Public alpha. Join at play.battletown.store.">
   <meta name="theme-color" content="#07070a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:type" content="website">
   <meta property="og:title" content="BattleTown · Class-based PvP Minecraft Server">
   <meta property="og:description" content="BattleTown: class-based PvP arenas for Minecraft Java 26.3 or newer. Public alpha. Join at play.battletown.store.">
@@ -29,7 +30,7 @@
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.css?v=1a096e16">
+  <link rel="stylesheet" href="/assets/css/site.css?v=08ecc7ed">
   <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.BT_READY)document.documentElement.classList.remove("js")},4000);</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"BattleTown","url":"https://battletown.store/","description":"Class-based PvP arenas for Minecraft: Java Edition 26.3 or newer, with 16 classes, four game modes and player-built Maps.","image":"https://battletown.store/assets/img/share/home.jpg","gamePlatform":"Minecraft: Java Edition","genre":["PvP","Arena"],"playMode":"MultiPlayer","sameAs":["https://discord.gg/trSB8HCrTM","https://www.youtube.com/@battletowntm","https://www.tiktok.com/@battletowntm","https://www.instagram.com/battletowntm/","https://x.com/BattleTowntm","https://www.reddit.com/user/BattleTownTM/"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"BattleTown","url":"https://battletown.store/","logo":"https://battletown.store/assets/img/icon-192.png","email":"support@battletown.store","sameAs":["https://discord.gg/trSB8HCrTM","https://www.youtube.com/@battletowntm","https://www.tiktok.com/@battletowntm","https://www.instagram.com/battletowntm/","https://x.com/BattleTowntm","https://www.reddit.com/user/BattleTownTM/"]}</script>
 </head>
@@ -124,7 +125,7 @@
           <article class="card feature reveal" style="--delay: 0.06s">
             <p class="big">2</p>
             <h3>Add the server</h3>
-            <p>Go to <strong>Multiplayer → Add Server</strong> and paste the address below.</p>
+            <p>Go to <strong>Multiplayer → Add Server</strong> and type the address below.</p>
           </article>
           <article class="card feature reveal" style="--delay: 0.12s">
             <p class="big">3</p>
@@ -519,7 +520,7 @@
         <div class="reveal">
           <span class="eyebrow">Ready?</span>
           <h2>Join the battle</h2>
-          <p class="lead">Minecraft: Java Edition 26.3 or newer → Multiplayer → Add Server → paste the address. Say yes to the BattleTown resource pack: the game needs it.</p>
+          <p class="lead">Minecraft: Java Edition 26.3 or newer → Multiplayer → Add Server → type the address. Say yes to the BattleTown resource pack: the game needs it.</p>
           <div class="ip-box">
           <code>play.battletown.store</code>
           <button class="copy-btn" type="button" data-copy="play.battletown.store" aria-label="Copy the server address">Copy</button>
@@ -557,9 +558,23 @@
 
   <script src="/assets/js/config.js?v=10a09497"></script>
   <script src="/assets/js/site.js?v=8b97f4b4"></script>
-  <script>window.goatcounter={path:location.pathname};</script>
-  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    var BT_TAGS = (location.search.match(/[?&]utm_\w+=[\w.%+-]*/g) || []).join("");
+    window.goatcounter = {
+      path: "/", title: "BattleTown · Class-based PvP Minecraft Server",
+      referrer: function (r) { r = r.split("/", 3).join("/"); return r === location.origin ? "" : r && r + "/"; },
+      no_onload: BT_TAGS !== location.search
+    };
+    function BT_count() {
+      var g = window.goatcounter;
+      if (!g.no_onload || !g.filter || g.filter()) { return; }
+      if (document.hidden) { document.addEventListener("visibilitychange", BT_count, { once: true }); return; }
+      navigator.sendBeacon(g.url().split("&").filter(function (part) { return /(^|\?)(p|t|r|s|b|rnd)=/.test(part); }).join("&") +
+        (BT_TAGS && "&q=" + encodeURIComponent("?" + BT_TAGS.slice(1))));
+    }
+  </script>
+  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="BT_count()"></script>
 
-  <script src="/assets/js/stats.js?v=70b70625"></script>
+  <script src="/assets/js/stats.js?v=b30cedcf"></script>
 </body>
 </html>

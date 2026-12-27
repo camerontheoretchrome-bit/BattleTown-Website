@@ -6,6 +6,7 @@
   <title>Rules & Terms · BattleTown</title>
   <meta name="description" content="BattleTown Server Rules, Terms of Service and Privacy Policy.">
   <meta name="theme-color" content="#07070a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Rules & Terms · BattleTown">
   <meta property="og:description" content="BattleTown Server Rules, Terms of Service and Privacy Policy.">
@@ -29,7 +30,7 @@
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/site.css?v=1a096e16">
+  <link rel="stylesheet" href="/assets/css/site.css?v=08ecc7ed">
   <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.BT_READY)document.documentElement.classList.remove("js")},4000);</script>
   
 </head>
@@ -39,6 +40,7 @@
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/"><img src="/assets/img/icon-96.webp" alt="" width="38" height="38">BattleTown</a>
+      <div class="header-play"><a class="btn btn-small" href="/#join">Play</a></div>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
       <nav class="nav" id="main-nav" aria-label="Main">
         <a href="/">Home</a>
@@ -189,9 +191,9 @@
         <p>battletown.store is a plain website hosted on GitHub Pages. It sets no cookies and has no ads. GitHub may log your IP address when you visit, to run and protect its service.</p>
         <p>The home page asks mcsrvstat.us, a public server-status service, whether the BattleTown server is online, so your browser contacts that service when you visit it.</p>
         <p>The Store page talks to Tebex to show what's for sale and to keep your basket. It sends Tebex the Minecraft name you type there, and your browser remembers that name and your basket on your own device. Payment happens on Tebex's checkout, under Tebex's own terms and privacy policy.</p>
-        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium and online list, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
-        <p>The home page and Leaderboards show who is on the server right now, the same names the Minecraft server list shows, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
-        <p>Visitor numbers are counted with GoatCounter, which sets no cookies and keeps no personal information, only which pages are visited (never what follows the ? in a link, such as a player name) and roughly from where.</p>
+        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
+        <p>The home page and Leaderboards show how many players are on the server right now, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
+        <p>Visitor numbers are counted with GoatCounter, which sets no cookies and keeps no personal information, only which pages are visited (never a player name) and roughly from where.</p>
         <p>If you turn on the music, your browser remembers that for the rest of your visit. Music never plays until you tap it.</p>
         <p>The Blockling mini game (the little bed in the corner) keeps its best score and whether it's awake in your own browser. Nothing about it is sent anywhere.</p>
       </div>
@@ -222,8 +224,22 @@
 
   <script src="/assets/js/config.js?v=10a09497"></script>
   <script src="/assets/js/site.js?v=8b97f4b4"></script>
-  <script>window.goatcounter={path:location.pathname};</script>
-  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    var BT_TAGS = (location.search.match(/[?&]utm_\w+=[\w.%+-]*/g) || []).join("");
+    window.goatcounter = {
+      path: "/rules/", title: "Rules & Terms · BattleTown",
+      referrer: function (r) { r = r.split("/", 3).join("/"); return r === location.origin ? "" : r && r + "/"; },
+      no_onload: BT_TAGS !== location.search
+    };
+    function BT_count() {
+      var g = window.goatcounter;
+      if (!g.no_onload || !g.filter || g.filter()) { return; }
+      if (document.hidden) { document.addEventListener("visibilitychange", BT_count, { once: true }); return; }
+      navigator.sendBeacon(g.url().split("&").filter(function (part) { return /(^|\?)(p|t|r|s|b|rnd)=/.test(part); }).join("&") +
+        (BT_TAGS && "&q=" + encodeURIComponent("?" + BT_TAGS.slice(1))));
+    }
+  </script>
+  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="BT_count()"></script>
 
 </body>
 </html>

@@ -62,6 +62,14 @@ class GeneratePages(unittest.TestCase):
         self.assertIn(SHARE + "home.jpg", self.made["index.html"])
         self.assertIn(SHARE + "class-knight.jpg", self.made[os.path.join("classes", "knight", "index.html")])
 
+    def test_visitor_counter_is_never_given_a_player_name(self):
+        """The Privacy Policy promises it, so each page reports its own fixed path and title, never the live ones."""
+        for path, page in self.made.items():
+            address = "/404" if path == "404.html" else "/" + path[:-len("index.html")]
+            title = re.search(r"<title>(.*?)</title>", page).group(1)
+            self.assertIn('path: "%s", title: "%s",' % (address, title), page, path)
+            self.assertIn("no_onload: BT_TAGS !== location.search", page, path)
+
     def test_home_page_does_not_announce_a_past_launch(self):
         home = self.made["index.html"]
         ticker = re.search(r'<div class="ticker".*?</div></div>', home, re.S).group(0)

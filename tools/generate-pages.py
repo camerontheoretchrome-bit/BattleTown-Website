@@ -106,9 +106,33 @@ def social_cards():
     return "\n".join(cards)
 
 
-GOATCOUNTER_TAG = (f'  <script>window.goatcounter={{path:location.pathname}};</script>\n'
-                   f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
-                   if GOATCOUNTER_CODE else "")
+# A player's name must never reach the visitor counter: the Privacy Policy promises it. Left alone, count.js sends the live
+# title, the referrer and everything after the ?, which hold the name on a profile (/player/?name=NAME) and an in-game BUY
+# (/store/?name=NAME&add=ID). So each page gives its own fixed path and title (the 404 page too, whatever was typed), this
+# site is never the referrer, and another site is cut to its home address. Our own utm tags are all it may see of a link:
+# if there's anything else after the ?, BT_count sends the visit instead of count.js, with the tags and without the rest.
+# (The head's referrer tag is what browsers do today; it stops an old one sending the whole address.)
+GOATCOUNTER_JS = r"""var BT_TAGS = (location.search.match(/[?&]utm_\w+=[\w.%+-]*/g) || []).join("");
+    window.goatcounter = {
+      path: PAGE_PATH, title: PAGE_TITLE,
+      referrer: function (r) { r = r.split("/", 3).join("/"); return r === location.origin ? "" : r && r + "/"; },
+      no_onload: BT_TAGS !== location.search
+    };
+    function BT_count() {
+      var g = window.goatcounter;
+      if (!g.no_onload || !g.filter || g.filter()) { return; }
+      if (document.hidden) { document.addEventListener("visibilitychange", BT_count, { once: true }); return; }
+      navigator.sendBeacon(g.url().split("&").filter(function (part) { return /(^|\?)(p|t|r|s|b|rnd)=/.test(part); }).join("&") +
+        (BT_TAGS && "&q=" + encodeURIComponent("?" + BT_TAGS.slice(1))));
+    }"""
+
+
+def goatcounter_tag(path, title):
+    if not GOATCOUNTER_CODE:
+        return ""
+    js = GOATCOUNTER_JS.replace("PAGE_PATH", json.dumps(path)).replace("PAGE_TITLE", json.dumps(title, ensure_ascii=False))
+    return (f'  <script>\n    {js}\n  </script>\n'
+            f'  <script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="BT_count()"></script>\n')
 
 
 SOCIAL_CARD = "https://battletown.store/assets/img/share/home.jpg"
@@ -133,6 +157,8 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
         PAGES.append(path)
     nav = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in NAV)
     extra_scripts = "".join(f'  <script src="{asset(src)}"></script>\n' for src in scripts)
+    # Phones: Play sits beside the menu button. Not on the home page, where it would point at the page you're on.
+    play = "" if path == "/" else '      <div class="header-play"><a class="btn btn-small" href="/#join">Play</a></div>\n'
     full_title = "BattleTown · Class-based PvP Minecraft Server" if title is None else f"{title} · BattleTown"
     out = f"""<!doctype html>
 <html lang="en">
@@ -142,6 +168,7 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
   <title>{full_title}</title>
   <meta name="description" content="{html.escape(description)}">
   <meta name="theme-color" content="#07070a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{full_title}">
   <meta property="og:description" content="{html.escape(description)}">
@@ -168,7 +195,7 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="/"><img src="/assets/img/icon-96.webp" alt="" width="38" height="38">BattleTown</a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+{play}      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu"><span></span><span></span><span></span></button>
       <nav class="nav" id="main-nav" aria-label="Main">
 {nav}
         <a class="nav-play" href="/#join">Play now</a>
@@ -203,7 +230,7 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
 
   <script src="{asset('/assets/js/config.js')}"></script>
   <script src="{asset('/assets/js/site.js')}"></script>
-{GOATCOUNTER_TAG}
+{goatcounter_tag(path, full_title)}
 {extra_scripts}</body>
 </html>
 """
@@ -376,7 +403,7 @@ def load_class_facts():
     rank = {cid: i for i, cid in enumerate(CARD_ORDER)}
     facts.sort(key=lambda c: rank.get(c["id"], len(CARD_ORDER)))
     return [{"id": c["id"], "name": c["name"], "tagline": c["motto"], "role": c["role"],
-             "playstyle": c["playstyle"], "weapons": c["weapons"], "supplies": c["supplies"],
+             "playstyle": c["playstyle"], "weapons": c.get("guide_weapons") or c["weapons"], "supplies": c["supplies"],
              "abilities": [(a["name"], a["text"]) for a in c["abilities"]],
              # key and live cooldown per ability (cooldown None: the plugin gives it none)
              "ability_meta": [(a.get("key"), a.get("effective_cooldown_s")) for a in c["abilities"]],
@@ -707,7 +734,7 @@ def features():
 
 JOIN_STEPS = [
     ("1", "Open Minecraft Java", "On a computer, play <strong>Java Edition 26.3 or newer</strong>. Bedrock isn't supported."),
-    ("2", "Add the server", "Go to <strong>Multiplayer → Add Server</strong> and paste the address below."),
+    ("2", "Add the server", "Go to <strong>Multiplayer → Add Server</strong> and type the address below."),
     ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. It's about 100 MB, so give it a minute. No mods needed."),
 ]
 
@@ -962,7 +989,7 @@ HOME = f"""    <section class="hero">
         <div class="reveal">
           <span class="eyebrow">Ready?</span>
           <h2>Join the battle</h2>
-          <p class="lead">Minecraft: Java Edition 26.3 or newer → Multiplayer → Add Server → paste the address. Say yes to the BattleTown resource pack: the game needs it.</p>
+          <p class="lead">Minecraft: Java Edition 26.3 or newer → Multiplayer → Add Server → type the address. Say yes to the BattleTown resource pack: the game needs it.</p>
           {ip_box()}
           <div class="btn-row" style="margin-top: 28px">
             <a class="btn btn-discord" href="{DISCORD}">Join the Discord</a>
@@ -1191,7 +1218,7 @@ STORE_BODY = f"""    <section class="page-head store-hero">
         <div class="store-hero-copy reveal">
           <span class="eyebrow">Store</span>
           <h1>The BattleTown Store</h1>
-          <p class="lead">BattleBucks, XP Boosts, Class Collections and limited-time bundles, delivered straight to your account on <code>{ADDRESS}</code>.</p>
+          <p class="lead">BattleBucks, XP Boosts, Class Collections and bundles, delivered straight to your account on <code>{ADDRESS}</code>.</p>
           <a class="store-deal" id="store-deal" href="#store-app" hidden></a>
           <ul class="store-trust">
             <li>Secure checkout by Tebex</li>
@@ -1556,7 +1583,7 @@ short_rules, short_punish, short_terms, docs = parse_rules()
 short_rules_html = "\n".join(f"            <li>{linkify(r)}</li>" for r in short_rules)
 short_terms_html = "\n".join(f"            <li>{html.escape(t)}</li>" for t in short_terms)
 
-GOATCOUNTER_PRIVACY = ("<p>Visitor numbers are counted with GoatCounter, which sets no cookies and keeps no personal information, only which pages are visited (never what follows the ? in a link, such as a player name) and roughly from where.</p>"
+GOATCOUNTER_PRIVACY = ("<p>Visitor numbers are counted with GoatCounter, which sets no cookies and keeps no personal information, only which pages are visited (never a player name) and roughly from where.</p>"
                        if GOATCOUNTER_CODE else "")
 
 RULES_BODY = f"""    <section class="page-head">
@@ -1609,8 +1636,8 @@ RULES_BODY = f"""    <section class="page-head">
         <p>battletown.store is a plain website hosted on GitHub Pages. It sets no cookies and has no ads. GitHub may log your IP address when you visit, to run and protect its service.</p>
         <p>The home page asks mcsrvstat.us, a public server-status service, whether the BattleTown server is online, so your browser contacts that service when you visit it.</p>
         <p>The Store page talks to Tebex to show what's for sale and to keep your basket. It sends Tebex the Minecraft name you type there, and your browser remembers that name and your basket on your own device. Payment happens on Tebex's checkout, under Tebex's own terms and privacy policy.</p>
-        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium and online list, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
-        <p>The home page and Leaderboards show who is on the server right now, the same names the Minecraft server list shows, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
+        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
+        <p>The home page and Leaderboards show how many players are on the server right now, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
         {GOATCOUNTER_PRIVACY}
         <p>If you turn on the music, your browser remembers that for the rest of your visit. Music never plays until you tap it.</p>
         <p>The Blockling mini game (the little bed in the corner) keeps its best score and whether it's awake in your own browser. Nothing about it is sent anywhere.</p>
@@ -1620,7 +1647,7 @@ RULES_BODY = f"""    <section class="page-head">
 
 NOT_FOUND = """    <script>
       (function () {
-        // battletown.store/player/NAME is a share-friendly profile link.
+        // battletown.store/player/NAME, typed or from an older share, opens that player's page.
         var m = location.pathname.match(/^\\/player\\/([A-Za-z0-9_]{1,16})\\/?$/);
         if (m) { location.replace("/player/?name=" + m[1]); }
       })();
@@ -1643,11 +1670,15 @@ NOT_FOUND = """    <script>
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
     ("2026-12-27", "Results, tests and fixes", [
+        ("Winning kill", "Now counts in Free For All and Team Deathmatch results."),
+        ("TAB", "First place is on top."),
         ("Duels", "Results and Match History show your round score."),
         ("Damage dealt", "Killing blows now count."),
         ("Stats", "<code>/stats</code> opens your Stats screen."),
         ("Map tests", "Quick Test starts in one press, with your own class. <code>/map</code> ends it."),
         ("Rematch", "Ask first and you're in when the host says yes."),
+        ("Building", "Move takes frames, paintings and armour stands along. Undo leaves a friend's work alone."),
+        ("Your Maps", "Approved Maps keep their frames, paintings and biome in matches."),
     ]),
     ("2026-12-27", "Ability fixes", [
         ("Poseidon", "Undertow makes your next Rush go farther."),
