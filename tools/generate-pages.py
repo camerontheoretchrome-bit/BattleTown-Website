@@ -1637,6 +1637,13 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
+    ("2026-12-27", "Ability fixes", [
+        ("Poseidon", "Undertow makes your next Rush go farther."),
+        ("Frostborn", "Whiteout lasts its full 4 seconds, up from 3. Same damage."),
+        ("Duelist", "No Feint while rooted."),
+        ("Necromancer", "Finishing another Necromancer who is down now gives you a Soul."),
+        ("Pyromancer", "Cinderbow's fire counts as yours until it goes out."),
+    ]),
     ("2026-12-24", "Class balance", [
         ("Guardian", "Softer axe hits. Last Bastion comes back in 14 seconds, up from 11."),
         ("Warden", "Tougher: Protection III armour, up from I."),
