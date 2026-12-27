@@ -79,6 +79,10 @@ def load(raw, pick):
 XL = (2560, 1440)
 
 
+# Photos that also sit dimmed behind a page title (PAGE_ART and the Store in generate-pages.py).
+HEADERS = {("maps", "atlantis"), ("maps", "fantasy"), ("hub", "champions"), ("hub", "square")}
+
+
 def export(im, folder, name):
     os.makedirs(os.path.join(OUT, folder), exist_ok=True)
     xl = os.path.join(OUT, folder, name + "-xl.webp")
@@ -90,6 +94,8 @@ def export(im, folder, name):
     im.save(os.path.join(OUT, folder, name + ".webp"), quality=82, method=6)
     # 1280: what a ~520-640px card needs on a Retina screen, so it doesn't fetch the 1920
     im.resize((1280, 720), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-md.webp"), quality=80, method=6)
+    if (folder, name) in HEADERS:   # half the weight; at a third of full strength the difference can't be seen
+        im.resize((1280, 720), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-dim.webp"), quality=40, method=6)
     im.resize((640, 360), Image.LANCZOS).save(os.path.join(OUT, folder, name + "-thumb.webp"), quality=78, method=6)
 
 

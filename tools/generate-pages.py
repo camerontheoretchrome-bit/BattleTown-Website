@@ -446,10 +446,12 @@ def big(url, attr="src", width=1920, middle=False):
     return f'{pre}src="{url}"' + (f' {pre}srcset="{", ".join(f"{u} {w}w" for u, w in sizes)}"' if len(sizes) > 1 else "")
 
 
-def banner(url):
-    """A page banner: every size that exists (640, 1280, 1920, 2560), so a phone takes a small one."""
+def banner(url, dim=False):
+    """A page banner: every size that exists (640, 1280, 1920, 2560), so a phone takes a small one.
+    dim: the photo shows at a third of its strength behind a page title, so phones take the lighter -dim copy."""
     found = []
-    for suffix, w in (("-thumb", 640), ("-md", 1280), ("", 1920), ("-xl", 2560)):
+    light = dim and os.path.exists(os.path.join(SITE, (url[:-5] + "-dim.webp").lstrip("/")))
+    for suffix, w in (("-thumb", 640), ("-dim" if light else "-md", 1280), ("", 1920), ("-xl", 2560)):
         u = url[:-5] + suffix + ".webp"
         if os.path.exists(os.path.join(SITE, u.lstrip("/"))):
             found.append(f"{u} {w}w")
@@ -997,7 +999,7 @@ CLASSES_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Modes page
 
 MODES_BODY = f"""    <section class="page-head">
-      <img class="page-head-art" {banner(PAGE_ART["modes"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
+      <img class="page-head-art" {banner(PAGE_ART["modes"], dim=True)} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Game modes</span>
         <h1>Pick your fight</h1>
@@ -1097,7 +1099,7 @@ size_items = "\n".join(
           </div>""" for i, (name, side, price) in enumerate(MAP_SIZES))
 
 MAPS_BODY = f"""    <section class="page-head">
-      <img class="page-head-art" {banner(PAGE_ART["maps"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
+      <img class="page-head-art" {banner(PAGE_ART["maps"], dim=True)} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Maps</span>
         <h1>The arenas</h1>
@@ -1184,7 +1186,7 @@ STORE_ART_JSON = json.dumps({u: {k: v[k] for k in ("sm", "lg", "w", "h")} for u,
                             separators=(",", ":"))
 
 STORE_BODY = f"""    <section class="page-head store-hero">
-      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp")} sizes="100vw" alt="" width="1920" height="1080">
+      <img class="page-head-art" {banner(photo("hub", "square") or "/assets/img/art/header.webp", dim=True)} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap store-hero-grid">
         <div class="store-hero-copy reveal">
           <span class="eyebrow">Store</span>
@@ -1303,7 +1305,7 @@ SEARCH_FORM = """<form class="store-name-row player-search" data-player-search r
           </form>"""
 
 LEADERBOARDS_BODY = f"""    <section class="page-head">
-      <img class="page-head-art" {banner(PAGE_ART["leaderboards"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
+      <img class="page-head-art" {banner(PAGE_ART["leaderboards"], dim=True)} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Live from the Hub</span>
         <h1>Leaderboards</h1>
@@ -1698,7 +1700,7 @@ def whats_new_entries():
 
 
 WHATS_NEW_BODY = f"""    <section class="page-head">
-      <img class="page-head-art" {banner(PAGE_ART["modes"])} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
+      <img class="page-head-art" {banner(PAGE_ART["modes"], dim=True)} sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high">
       <div class="wrap reveal">
         <span class="eyebrow">Updates</span>
         <h1>What's new</h1>
