@@ -61,9 +61,6 @@ SOCIALS = [
          blurb="Posts, feedback and discussion."),
 ]
 
-# Public alpha opens at midnight Ottawa time.
-ALPHA_START = "2026-12-01T00:00:00-05:00"
-
 
 def asset(path):
     """A site path with ?v=<content hash>, so browsers fetch changed files."""
@@ -439,11 +436,14 @@ def xl(url):
     return rel if os.path.exists(os.path.join(SITE, rel.lstrip("/"))) else None
 
 
-def big(url, attr="src", width=1920):
-    """src/srcset for a photo shown large: the 1920 (or 1600 art) file plus its 2560 version for Retina and phones."""
-    x = xl(url)
+def big(url, attr="src", width=1920, middle=False):
+    """src/srcset for a photo shown large: the 1920 (or 1600 art) file plus its 2560 version for Retina screens.
+    middle adds the 1280 version, for a photo a phone shows at card size."""
     pre = "data-" if attr == "data-src" else ""
-    return f'{pre}src="{url}"' + (f' {pre}srcset="{url} {width}w, {x} 2560w"' if x else "")
+    md = url[:-5] + "-md.webp"
+    sizes = [(md, 1280)] if middle and os.path.exists(os.path.join(SITE, md.lstrip("/"))) else []
+    sizes += [(url, width)] + ([(xl(url), 2560)] if xl(url) else [])
+    return f'{pre}src="{url}"' + (f' {pre}srcset="{", ".join(f"{u} {w}w" for u, w in sizes)}"' if len(sizes) > 1 else "")
 
 
 def banner(url):
@@ -457,9 +457,11 @@ def banner(url):
 
 
 def bg(url):
-    """A CSS background that takes the 2560 version on Retina screens."""
-    x = xl(url)
-    return f"background-image: url('{url}')" + (f"; background-image: image-set(url('{url}') 1x, url('{x}') 2x)" if x else "")
+    """The attributes of a dim background photo: the 2560 version on Retina screens, the 1280 one on phones."""
+    x, md = xl(url), url[:-5] + "-md.webp"
+    style = f"background-image: url('{url}')" + (f"; background-image: image-set(url('{url}') 1x, url('{x}') 2x)" if x else "")
+    phone = f""" data-bg-phone="background-image: url('{md}')\"""" if os.path.exists(os.path.join(SITE, md.lstrip("/"))) else ""
+    return f'data-bg-style="{style}"{phone}'
 
 
 def share(name):
@@ -532,7 +534,7 @@ def class_slides():
             names = (["is-on"] if v == 0 else []) + (["is-side"] if label in ("Armour", "Weapons", "Class pad") else [])
             return f' class="{" ".join(names)}"' if names else ""
         media = "\n".join(
-            f'              <img {big(full, "src" if (i == 0 and v == 0) else "data-src", 1600 if "/photos/" not in full else 1920)} sizes="(max-width: 900px) 100vw, 1200px" alt="{html.escape(alt)}"'
+            f'              <img {big(full, "src" if (i == 0 and v == 0) else "data-src", 1600 if "/photos/" not in full else 1920, middle=True)} sizes="(max-width: 900px) 100vw, 1200px" alt="{html.escape(alt)}"'
             f'{cls(v, label)} width="1920" height="1080">'
             for v, (full, _t, label, alt) in enumerate(views))
         buttons = "".join(
@@ -704,7 +706,7 @@ def features():
 JOIN_STEPS = [
     ("1", "Open Minecraft Java", "On a computer, play <strong>Java Edition 26.3 or newer</strong>. Bedrock isn't supported."),
     ("2", "Add the server", "Go to <strong>Multiplayer → Add Server</strong> and paste the address below."),
-    ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. It's about 90 MB, so give it a minute. No mods needed."),
+    ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. It's about 100 MB, so give it a minute. No mods needed."),
 ]
 
 
@@ -734,8 +736,9 @@ HERO_SLIDES = [photo("classes", "knight-hero") or "/assets/img/classes/knight.we
                photo("classes", "acrobat-hero") or "/assets/img/classes/acrobat.webp", photo("hub", "mages_hall"), photo("maps", "fantasy")]
 HERO_SLIDES = [u for u in HERO_SLIDES if u]
 # Only the first slide loads with the page; site.js fetches the rest once it has loaded.
+# On a phone the photo is dimmed behind the words, so 620px (1920 on a 3x screen) is sharp enough; 178vh asked for 2560.
 hero_imgs = "\n".join(
-    '          <img %s sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" %s width="1920" height="1080">'
+    '          <img %s sizes="(max-width: 700px) 620px, (max-aspect-ratio: 16/9) 178vh, 100vw" alt="" %s width="1920" height="1080">'
     % (big(u, "src" if i == 0 else "data-src"), 'fetchpriority="high"' if i == 0 else "")
     for i, u in enumerate(HERO_SLIDES))
 
@@ -756,14 +759,14 @@ HOME = f"""    <section class="hero">
           </picture>
         </div>
         <h1>BattleTown</h1>
-        <p class="lead">A class-based PvP server for Minecraft Java. Sixteen classes, fast matches, arenas built by players. Pick your fighter and claim the crown.</p>
+        <p class="lead">A class-based PvP server for Minecraft Java. 16 classes, fast matches, arenas built by players.</p>
 
         {ip_box()}
 
         <div class="live-row">
-          <span class="pill" data-server-status><span class="dot"></span><span class="status-text">Checking server…</span></span>
-          <a class="pill pill-link" href="#join" data-countdown="{ALPHA_START}" title="How to join"><span class="countdown-label">Public alpha is</span> <span class="countdown">LIVE</span></a>
-          <span class="pill">Minecraft <strong>Java 26.3 or newer</strong></span>
+          <span class="pill" data-server-status><span class="dot"></span><span class="status-text">Checking server</span></span>
+          <span class="pill">Public alpha</span>
+          <span class="pill"><strong>Java 26.3 or newer</strong> on a computer</span>
         </div>
         <div class="live-row live-summary" data-live-summary hidden></div>
         <div class="online-now" data-online-now hidden>
@@ -773,7 +776,7 @@ HOME = f"""    <section class="hero">
 
         <div class="btn-row">
           <a class="btn" href="#join">How to join</a>
-          <a class="btn btn-discord" href="{DISCORD}">Join the Discord</a>
+          <a class="btn btn-discord" href="{DISCORD}">Join Discord</a>
         </div>
       </div>
       <a class="scroll-cue" href="#fighters" aria-label="Scroll down"></a>
@@ -821,7 +824,7 @@ HOME = f"""    <section class="hero">
     </section>
 
     <section class="section band">
-      <div class="band-art" data-bg-style="{bg(photo("hub", "battle_plaza"))}"></div>
+      <div class="band-art" {bg(photo("hub", "battle_plaza"))}></div>
       <div class="wrap">
         <div class="section-head center reveal">
           <span class="eyebrow">Game modes</span>
@@ -840,7 +843,7 @@ HOME = f"""    <section class="hero">
     <section class="section">
       <div class="wrap split">
         <div class="art-frame tilt reveal">
-          <img src="{CREATIVE_ART}" alt="A BattleTown arena from above" loading="lazy" width="1920" height="1080">
+          <img {banner(CREATIVE_ART)} sizes="(max-width: 860px) 100vw, 560px" alt="A BattleTown arena from above" loading="lazy" width="1920" height="1080">
         </div>
         <div class="reveal" style="--delay: 0.1s">
           <span class="eyebrow">Creative Maps</span>
@@ -858,13 +861,13 @@ HOME = f"""    <section class="hero">
         <div class="reveal">
           <span class="eyebrow">Store</span>
           <h2>Gear up in style</h2>
-          <p class="lead">BattleBucks, XP Boosts, Class Collections and the Winterfest Mythic Bundle. Cosmetics only: nothing you buy changes a fight.</p>
+          <p class="lead">BattleBucks, XP Boosts, Class Collections and bundles. Nothing you buy changes a fight.</p>
           <div class="btn-row" style="justify-content: flex-start">
             <a class="btn" href="/store/">Open the store</a>
           </div>
         </div>
         <div class="art-frame tilt reveal" style="--delay: 0.1s">
-          <img src="/assets/img/art/cat-collections.webp" alt="Class Collections" loading="lazy" width="1400" height="788">
+          <img src="/assets/img/art/cat-collections.webp" srcset="/assets/img/art/cat-collections-sm.webp 840w, /assets/img/art/cat-collections.webp 1672w" sizes="(max-width: 700px) 270px, 560px" alt="Class Collections" loading="lazy" width="1400" height="788">
         </div>
       </div>
     </section>
@@ -905,7 +908,7 @@ HOME = f"""    <section class="hero">
     </section>
 
     <section class="section band">
-      <div class="band-art" data-bg-style="{bg(photo("maps", "oriental"))}"></div>
+      <div class="band-art" {bg(photo("maps", "oriental"))}></div>
       <div class="wrap">
         <div class="section-head center reveal">
           <span class="eyebrow">Always something to chase</span>
@@ -1210,8 +1213,8 @@ STORE_BODY = f"""    <section class="page-head store-hero">
             <div class="store-name-body">
               <label for="store-name">Who's it for?</label>
               <div class="store-name-row">
-                <input id="store-name" name="username" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Minecraft name, e.g. Steve" required>
-                <button class="copy-btn" type="submit">Use this name</button>
+                <input id="store-name" name="username" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Minecraft name" required>
+                <button class="copy-btn" type="submit">Use name</button>
               </div>
               <p class="store-name-status" id="store-name-status" aria-live="polite">Type the Minecraft: Java Edition name that should get the items. Buying a gift? Type your friend's name.</p>
             </div>
@@ -1223,7 +1226,7 @@ STORE_BODY = f"""    <section class="page-head store-hero">
 
           <div class="store-layout">
             <div class="store-main">
-              <div id="store-shelves"><p class="store-loading">Loading the store…</p></div>
+              <div id="store-shelves"><p class="store-loading">Loading the store</p></div>
             </div>
 
             <aside class="basket" id="basket" aria-label="Basket">
@@ -1295,7 +1298,7 @@ THANKS_BODY = f"""    <section class="page-head">
 # ---------------------------------------------------------------- Live stats (phase 3)
 
 SEARCH_FORM = """<form class="store-name-row player-search" data-player-search role="search">
-            <input type="text" name="name" placeholder="Search a player…" aria-label="Minecraft name" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" required>
+            <input type="text" name="name" placeholder="Player name" aria-label="Minecraft name" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" required>
             <button class="copy-btn" type="submit">Find</button>
           </form>"""
 
@@ -1315,7 +1318,7 @@ LEADERBOARDS_BODY = f"""    <section class="page-head">
 
     <section class="section-tight">
       <div class="wrap" id="leaderboards">
-        <p class="store-loading">Loading the leaderboards…</p>
+        <p class="store-loading">Loading the leaderboards</p>
         <noscript><p class="lead">The leaderboards load live from the server, which needs JavaScript. Turn it on, or see them on the boards in the Hub.</p></noscript>
       </div>
     </section>
@@ -1337,7 +1340,7 @@ def classes_json():
 PLAYER_BODY = f"""    <section class="section-tight">
       <div class="wrap">
         <div class="profile-search">{SEARCH_FORM}</div>
-        <div id="profile"><p class="store-loading">Loading player…</p></div>
+        <div id="profile"><p class="store-loading">Loading player</p></div>
         <noscript><p class="lead">Player pages load live from the server, which needs JavaScript. Turn it on to see this player.</p></noscript>
       </div>
     </section>
@@ -1653,7 +1656,7 @@ WHATS_NEW = [
     ]),
     ("2026-12-22", "Faster fights, class combos and settling it", [
         ("Every class hits harder", "Dashes, dives and shots are faster, and the screen kicks and flashes at the moment a big hit lands. The <a href='/classes/acrobat/'>Acrobat</a>'s Meteor Strike now comes down like a meteor."),
-        ("Combos", "Abilities now react to each other. Light a poison cloud with a Fireball, shatter a chilled foe with Fault Line, or ride a Lancer's charge through a Crystal Wall. Each class page lists its own."),
+        ("Combos", "Abilities now react to each other. Light a poison cloud with a Fireball, shatter a chilled foe with Fault Line, or ride a Lancer's charge through a Crystal Wall. The class pages list them."),
         ("Hub sparring", "Hit another player in the Hub to spar, first to 10, no damage. Then both crouch twice to settle it in a private Duel. The game keeps the score between the two of you."),
         ("Respect", "Good fight? After a match, give one opponent Respect. It shows on their profile."),
         ("Weapon stories", "Your class weapon remembers what you did with it in public matches. Hover over it to see."),
@@ -1712,7 +1715,7 @@ WHATS_NEW_BODY = f"""    <section class="page-head">
 
 HOME = HOME + MAPS_SCRIPT
 LEADERBOARDS_BODY = LEADERBOARDS_BODY + MAPS_SCRIPT
-page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3 or newer. Join at play.battletown.store. Public alpha — join now.", HOME,
+page("/", None, "BattleTown: class-based PvP arenas for Minecraft Java 26.3 or newer. Public alpha. Join at play.battletown.store.", HOME,
      scripts=("/assets/js/stats.js",))
 page("/leaderboards/", "Leaderboards", "Live BattleTown leaderboards: Champions, Records and Builders, straight from the Hub.", LEADERBOARDS_BODY,
      scripts=("/assets/js/stats.js",), image=share("leaderboards"), image_alt="BattleTown leaderboards")

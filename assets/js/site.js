@@ -31,16 +31,26 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
           button.textContent = label;
           button.classList.remove("copied");
         }, 1800);
+      }).catch(function () {
+        // Copying is blocked: select the address, so a long press can copy it.
+        var code = button.parentNode.querySelector("code");
+        if (code) {
+          window.getSelection().selectAllChildren(code);
+        }
+        window.BT_ANNOUNCE("Couldn't copy. The address is " + button.getAttribute("data-copy"));
       });
     });
   });
 
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
+      // The browsers inside Instagram and TikTok can refuse this, so the older way gets a try too.
+      return navigator.clipboard.writeText(text).catch(function () { return copyOldWay(text); });
     }
+    return copyOldWay(text);
+  }
 
-    // Fallback for old browsers and plain http previews.
+  function copyOldWay(text) {
     var area = document.createElement("textarea");
     area.value = text;
     area.setAttribute("readonly", "");
@@ -48,9 +58,9 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
     area.style.left = "-9999px";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    var copied = document.execCommand("copy");
     document.body.removeChild(area);
-    return Promise.resolve();
+    return copied ? Promise.resolve() : Promise.reject(new Error("copy blocked"));
   }
 
   // A small shower of gold sparks from an element.
@@ -400,8 +410,8 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
     var dot = statusEl.querySelector(".dot");
     var text = statusEl.querySelector(".status-text");
     // Before the public alpha the server is whitelisted: "offline" reads as
-    // dead and "online" invites a join that bounces. The countdown pill
-    // beside it already says when to come back.
+    // dead and "online" invites a join that bounces. The page
+    // itself says when to come back.
     if (BT_prelaunch()) {
       statusEl.hidden = !now.online;
       dot.classList.toggle("is-online", now.online);
@@ -446,36 +456,6 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
     });
   }
 
-  // ---------------------------------------------------------------- Countdown
-  // [data-countdown="ISO date"]
-
-  document.querySelectorAll("[data-countdown]").forEach(function (el) {
-    var target = new Date(el.getAttribute("data-countdown")).getTime();
-    var out = el.querySelector(".countdown");
-    var label = el.querySelector(".countdown-label");
-
-    function pad(n) { return (n < 10 ? "0" : "") + n; }
-
-    function draw() {
-      var left = Math.max(0, target - Date.now());
-
-      if (!left) {
-        label.textContent = "Public alpha is";
-        out.innerHTML = "<span>LIVE</span>";
-        return;
-      }
-
-      var s = Math.floor(left / 1000);
-      var d = Math.floor(s / 86400);
-      var h = Math.floor((s % 86400) / 3600);
-      var m = Math.floor((s % 3600) / 60);
-      out.innerHTML = "<span>" + d + "d</span><span>" + pad(h) + "h</span><span>" + pad(m) + "m</span><span>" + pad(s % 60) + "s</span>";
-      setTimeout(draw, 1000);
-    }
-
-    draw();
-  });
-
   // ---------------------------------------------------------------- Music
   // Opt-in only: nothing plays until the visitor taps the button. The track
   // and position carry over between pages within the same visit.
@@ -503,6 +483,7 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
     if (heroButtons && "IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         music.classList.toggle("is-tucked", entries[0].isIntersecting);
+        document.documentElement.classList.toggle("hero-buttons", entries[0].isIntersecting);
       }).observe(heroButtons);
     }
   } else {
@@ -739,7 +720,11 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
 (function () {
   "use strict";
   var els = document.querySelectorAll("[data-bg-style]");
-  var apply = function (el) { el.setAttribute("style", el.getAttribute("data-bg-style")); el.removeAttribute("data-bg-style"); };
+  var small = window.innerWidth <= 700;
+  var apply = function (el) {
+    el.setAttribute("style", (small && el.getAttribute("data-bg-phone")) || el.getAttribute("data-bg-style"));
+    el.removeAttribute("data-bg-style");
+  };
   if (!("IntersectionObserver" in window)) { els.forEach(apply); return; }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { apply(e.target); io.unobserve(e.target); } });

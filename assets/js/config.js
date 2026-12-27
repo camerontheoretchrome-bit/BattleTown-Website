@@ -12,7 +12,6 @@
 //                       "https://api.battletown.store/stats.json".
 //   alphaStart          When the whitelist comes off. Before it, the
 //                       site says "invite-only" instead of "offline".
-//                       Keep it equal to ALPHA_START in generate-pages.py.
 //
 // Empty means "not set up yet": the Store and Stats pages show their
 // coming-soon text instead.

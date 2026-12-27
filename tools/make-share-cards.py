@@ -111,8 +111,16 @@ def photo_back(im, darken_left=True, strength=1.0):
 
 def save(card, name):
     os.makedirs(OUT, exist_ok=True)
-    card.convert("RGB").save(os.path.join(OUT, name + ".jpg"), quality=88, optimize=True, progressive=True)
+    write_jpeg(card.convert("RGB"), os.path.join(OUT, name + ".jpg"))
     print("built", name)
+
+
+def write_jpeg(im, path, most=500_000):
+    """The best quality that stays under 500 KB: WhatsApp shows no picture for a card over 600 KB."""
+    for quality in range(88, 60, -2):
+        im.save(path, quality=quality, optimize=True, progressive=True)
+        if os.path.getsize(path) <= most:
+            return
 
 
 # ------------------------------------------------------------------ the brand card (home page, Discord, anything else)

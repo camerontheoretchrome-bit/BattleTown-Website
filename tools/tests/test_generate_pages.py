@@ -66,9 +66,8 @@ class GeneratePages(unittest.TestCase):
         home = self.made["index.html"]
         ticker = re.search(r'<div class="ticker".*?</div></div>', home, re.S).group(0)
         self.assertNotIn("1 December", ticker)
-        pill = re.search(r"<a [^>]*data-countdown=[^>]*>", home).group(0)
-        self.assertIn('href="#join"', pill)
-        self.assertNotIn("calendar", pill)
+        self.assertNotIn("data-countdown", home)
+        self.assertIn("Public alpha</span>", home)
 
 
 if __name__ == "__main__":

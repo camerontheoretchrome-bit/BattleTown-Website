@@ -240,7 +240,7 @@
     }
 
     if (from) {
-      from.textContent = "Adding…";
+      from.textContent = "Adding";
     }
     busy(true);
     var ready = state.basket ? Promise.resolve(state.basket) : createBasket(state.username);
@@ -327,9 +327,9 @@
     return CATEGORY_NAMES[category.name] || category.name;
   }
 
-  // The first sentence of a category's Tebex description, as its tagline.
+  // The first line of a category's Tebex description, as its tagline.
   function tagline(category) {
-    var first = cleanHtml(category.description || "").querySelector("p");
+    var first = cleanHtml((category.description || "").split(/<br\b/i)[0]).querySelector("p");
     var text = first ? first.textContent.trim() : "";
     return text.replace(/Battle Bucks/g, "BattleBucks");
   }
@@ -371,7 +371,7 @@
         var img = document.createElement("img");
         img.src = art + "-sm.webp";
         img.srcset = art + "-sm.webp 840w, " + art + ".webp 1672w";
-        img.sizes = "(max-width: 900px) 100vw, 860px";
+        img.sizes = "(max-width: 700px) 270px, (max-width: 900px) 100vw, 860px"; // 840 is sharp on a phone
         img.alt = "";
         img.loading = "lazy";
         img.width = 1672;
@@ -462,7 +462,7 @@
         var items = /(\d+)\s+items/i.exec(textOf(pkg.description));
         var who = /^(\w+) Collection$/i.exec(pkg.name || "");
         out[pkg.id] = {
-          meta: items ? items[1] + " items: armor, weapons, effects and a companion" : "",
+          meta: items ? items[1] + " items: armour, weapons, effects and a companion" : "",
           link: who ? { href: "/classes/" + who[1].toLowerCase() + "/", label: "Meet the " + who[1] } : null
         };
       });
@@ -480,7 +480,7 @@
     media.className = "product-media";
     media.setAttribute("aria-label", "More about " + productName(pkg));
     if (pkg.image) {
-      media.appendChild(picture(pkg.image, kind === "collection" ? "(max-width: 700px) 100vw, 420px" : "(max-width: 700px) 50vw, 280px"));
+      media.appendChild(picture(pkg.image, kind === "collection" ? "(max-width: 700px) 100vw, 420px" : "(max-width: 700px) 40vw, 280px"));
     }
     if (extra.badge) {
       media.appendChild(text("span", extra.badge, "product-flag"));
@@ -1103,7 +1103,9 @@
       }, 300);
     }
   }).catch(function () {
-    message("The store couldn't load right now. You can still buy in game with /store.", true);
+    message("The store couldn't load. Refresh the page, or type /store in game.", true);
+    // Nothing to buy without the shelves: leave only the message.
+    [els.nameForm, els.catNav, app.querySelector(".store-layout")].forEach(function (part) { part.hidden = true; });
   }).then(function () {
     busy(false);
   });

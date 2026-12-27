@@ -23,7 +23,7 @@ The public website at **https://battletown.store**, served by GitHub Pages from 
 - **Link previews (`assets/img/share/`):** every page has its own 2400x1260 card for Discord, iMessage, X and the rest: `home.jpg` is the brand card (crowned logo on black with gold glow), and each class, Classes, Modes, Maps, Store and Leaderboards get a photo card. `tools/make-share-cards.py` builds them from the raw stills named in the picks, reading the titles from `tools/share-cards.json`, which `generate-pages.py` writes. Order after new photos: `grade-photos.py`, `generate-pages.py`, `make-share-cards.py`, then `generate-pages.py` again so pages point at the new cards. Discord caches a link's preview for a while, so an old card can show for a day.
 - **Discord art:** a discord.gg link previews the Discord server's own icon, banner and invite background, not the website. `tools/make-discord-art.py` builds them (icon 1024x1024 kept inside Discord's circle, banner and invite background 1920x1080) into `~/Documents/Minecraft/BattleTown/Discord-Art/` for upload in Discord's Server Settings (invite background needs Boost Level 1, banner Level 2).
 - **Motion (`assets/js/site.js`):** rising ember particles, a crossfading class-hall slideshow behind the hero, scroll reveals, pointer tilt on cards, a scroll progress bar, page-to-page view transitions, and a coin burst on Copy. Everything turns off for visitors who ask their system for reduced motion.
-- **Live bits:** a server status pill (the plugin feed when it answers, else public `api.mcsrvstat.us`) and a countdown to the public alpha (1 Dec 2026, midnight Ottawa). The status, online list, totals, podium and recent matches re-read every minute while the tab is visible (`BT_every` in `site.js`); the Discord count every 5 minutes. Leaderboard tables and profiles load once per visit.
+- **Live bits:** a server status pill (the plugin feed when it answers, else public `api.mcsrvstat.us`). The status, online list, totals, podium and recent matches re-read every minute while the tab is visible (`BT_every` in `site.js`); the Discord count every 5 minutes. Leaderboard tables and profiles load once per visit.
 - **Music:** four BattleTown Hub tracks in `assets/audio/`. They play only after the visitor taps the player, and keep playing across pages within the same visit.
 - **Classes page (`assets/js/classes.js`):** a showcase that shows one class at a time, recolours to its accent, and supports arrows, keys, swipe and `#class` links. Without JavaScript the classes stack.
 - **Store:** category banners, a coin that flies into the basket, and a basket button on phones.
@@ -43,7 +43,7 @@ Game words are read from the game itself: the class cards (motto, role, weapons,
 
 **Words to use (from the game):** Warriors Hall (Warriors & Hunters) and Mages Hall (Mages & Specialists), never "Class Hall 1/2"; Map, never plot; Community Map for an approved player Map; BattleBucks (currency) and Money (everyday word); `/store` opens the store in game; Battle Plaza, Cosmetic Shop, Creative Shop, Leaderboards, Sky Spirals, Hub Guide.
 
-Styles are in `assets/css/site.css`. The shared script (effects, copy button, menu, status, countdown, music) is `assets/js/site.js`.
+Styles are in `assets/css/site.css`. The shared script (effects, copy button, menu, status, music) is `assets/js/site.js`.
 
 ## Logo
 

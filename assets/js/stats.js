@@ -115,10 +115,13 @@
     return seconds < 90 ? "Updated just now" : "Updated " + Math.round(seconds / 60) + " min ago";
   }
 
-  function offline(target, message) {
+  function offline(target, message, heading) {
     target.innerHTML = "";
+    if (heading) {
+      target.appendChild(el("h1", "", heading));
+    }
     var box = el("div", "callout");
-    box.appendChild(el("p", "", message || "Live stats are offline right now. Please check back soon."));
+    box.appendChild(el("p", "", message || "Live stats are offline. Try again soon."));
     target.appendChild(box);
   }
 
@@ -425,6 +428,7 @@
         panel.id = "hall-panel-" + i;
         panel.setAttribute("role", "tabpanel");
         panel.setAttribute("aria-labelledby", "hall-tab-" + i);
+        panel.appendChild(el("h2", "sr-only", hall.name));
         panel.appendChild(el("p", "lead", hall.blurb));
 
         var boards = (doc.boards || []).filter(function (b) { return b.hall === hall.id; });
@@ -547,13 +551,13 @@
     var name = new URLSearchParams(location.search).get("name") || "";
 
     if (!/^[A-Za-z0-9_]{1,16}$/.test(name)) {
-      offline(profileRoot, "Search for a player by their Minecraft name.");
+      offline(profileRoot, "Search for a player by their Minecraft name.", "Find a player");
     } else {
       document.title = name + " · BattleTown";
       get("/v1/players/" + encodeURIComponent(name) + ".json").then(drawProfile).catch(function (error) {
         offline(profileRoot, error.status === 404
-          ? "No BattleTown player called \"" + name + "\" yet. Check the spelling, or join and play a match!"
-          : null);
+          ? "No BattleTown player has this name yet. Check the spelling."
+          : null, name);
       });
     }
   }
@@ -626,6 +630,7 @@
     head.appendChild(who);
     profileRoot.appendChild(head);
 
+    profileRoot.appendChild(el("h2", "sr-only", "Stats"));
     var tiles = el("div", "stat-tiles");
     tiles.appendChild(tile(number(p.wins), "Wins"));
     tiles.appendChild(tile(number(p.kills), "Kills"));
