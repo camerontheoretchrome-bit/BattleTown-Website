@@ -1681,6 +1681,7 @@ WHATS_NEW = [
         ("Your Maps", "Approved Maps keep their frames, paintings and biome in matches."),
     ]),
     ("2026-12-27", "Ability fixes", [
+        ("Necromancer", "Reanimate brings you back with 3 hearts, not full health. Bots can Reanimate too."),
         ("Poseidon", "Undertow makes your next Rush go farther."),
         ("Frostborn", "Whiteout lasts its full 4 seconds, up from 3. Same damage."),
         ("Duelist", "No Feint while rooted."),
