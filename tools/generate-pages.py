@@ -702,9 +702,9 @@ def features():
 
 
 JOIN_STEPS = [
-    ("1", "Open Minecraft Java", "In the Minecraft Launcher, play <strong>Java Edition 26.3 or newer</strong>. Bedrock isn't supported."),
+    ("1", "Open Minecraft Java", "On a computer, play <strong>Java Edition 26.3 or newer</strong>. Bedrock isn't supported."),
     ("2", "Add the server", "Go to <strong>Multiplayer → Add Server</strong> and paste the address below."),
-    ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. The game needs it, and no mods are required."),
+    ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. It's about 90 MB, so give it a minute. No mods needed."),
 ]
 
 
@@ -942,7 +942,7 @@ HOME = f"""    <section class="hero">
           </div>
           <aside class="card faq-help reveal" style="--delay: 0.1s">
             <h3>Still stuck?</h3>
-            <p>Ask in the Discord: players and staff answer fast. For anything private (payments, your account), email us.</p>
+            <p>Ask in the Discord. For anything private (payments, your account), email us.</p>
             <div class="btn-row">
               <a class="btn btn-discord" href="{DISCORD}">Ask on Discord</a>
               <a class="btn btn-ghost" href="mailto:support@battletown.store">Email support</a>
