@@ -1642,6 +1642,13 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
+    ("2026-12-27", "Results, tests and fixes", [
+        ("Duels", "Results and Match History show your round score."),
+        ("Damage dealt", "Killing blows now count."),
+        ("Stats", "<code>/stats</code> opens your Stats screen."),
+        ("Map tests", "Quick Test starts in one press, with your own class. <code>/map</code> ends it."),
+        ("Rematch", "Ask first and you're in when the host says yes."),
+    ]),
     ("2026-12-27", "Ability fixes", [
         ("Poseidon", "Undertow makes your next Rush go farther."),
         ("Frostborn", "Whiteout lasts its full 4 seconds, up from 3. Same damage."),
@@ -1686,10 +1693,12 @@ WHATS_NEW = [
 
 def whats_new_entries():
     out = []
-    for date, title, items in WHATS_NEW:
+    dates = [entry[0] for entry in WHATS_NEW]
+    for at, (date, title, items) in enumerate(WHATS_NEW):
+        later = dates[:at].count(date)  # two updates in one day need two anchors
         nice = time.strftime("%-d %B %Y", time.strptime(date, "%Y-%m-%d"))
         lis = "\n".join(f"              <li><strong class='tag'>{name}</strong> {text}</li>" for name, text in items)
-        out.append(f"""        <article class="card update reveal" id="u{date}">
+        out.append(f"""        <article class="card update reveal" id="u{date}{f"-{later + 1}" if later else ""}">
           <time datetime="{date}">{nice}</time>
           <h2>{title}</h2>
           <ul>
