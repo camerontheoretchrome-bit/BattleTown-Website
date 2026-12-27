@@ -1677,7 +1677,7 @@ WHATS_NEW = [
         ("Stats", "<code>/stats</code> opens your Stats screen."),
         ("Map tests", "Quick Test starts in one press, with your own class. <code>/map</code> ends it."),
         ("Rematch", "Ask first and you're in when the host says yes."),
-        ("Building", "Move takes frames, paintings and armour stands along. Undo leaves a friend's work alone."),
+        ("Building", "Move takes frames, paintings and armour stands along. Undo hangs frames and paintings back up, and leaves a friend's work alone."),
         ("Your Maps", "Approved Maps keep their frames, paintings and biome in matches."),
     ]),
     ("2026-12-27", "Ability fixes", [
