@@ -1108,6 +1108,31 @@ def quiz_result(c):
 """
 
 
+# ---------------------------------------------------------------- A player's invite: /vs/?NAME (the game's COPY INVITE gives this link)
+
+VS_BODY = f"""    <section class="page-head">
+      <div class="wrap reveal vs-head" id="vs">
+        <img class="profile-skin" data-vs-skin alt="" width="150" height="360" hidden>
+        <div>
+          <h1 data-vs-title>Fight me</h1>
+          <p class="lead">16 classes. Quick fights. Free to join.</p>
+          {ip_box()}
+          <p data-vs-friend hidden>In the Hub, type <code data-vs-command></code></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" style="padding-top: 0">
+      <div class="wrap">
+        <div class="grid features join-steps">
+{join_steps().replace("the address below", "the address above")}
+        </div>
+        <div class="btn-row" style="justify-content: flex-start; margin-top: 24px"><a class="btn" href="/quiz/">Which class are you?</a></div>
+      </div>
+    </section>
+"""
+
+
 # ---------------------------------------------------------------- Modes page
 
 MODES_BODY = f"""    <section class="page-head">
@@ -1748,7 +1773,7 @@ RULES_BODY = f"""    <section class="page-head">
         <p>battletown.store is a plain website hosted on GitHub Pages. It sets no cookies and has no ads. GitHub may log your IP address when you visit, to run and protect its service.</p>
         <p>The home page asks mcsrvstat.us, a public server-status service, whether the BattleTown server is online, so your browser contacts that service when you visit it.</p>
         <p>The Store page talks to Tebex to show what's for sale and to keep your basket. It sends Tebex the Minecraft name you type there, and your browser remembers that name and your basket on your own device. Payment happens on Tebex's checkout, under Tebex's own terms and privacy policy.</p>
-        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
+        <p>The Leaderboards and player pages read BattleTown's own public stats feed (api.battletown.store). Player heads and skins (on player pages, the Leaderboards, the home page's podium, player invites, and next to the name you type in the Store) are drawn by mc-heads.net, a third-party service, so your browser contacts it on those pages.</p>
         <p>The home page and Leaderboards show how many players are on the server right now, and the latest public matches. Discord buttons show the server's member count from Discord's public invite information.</p>
         {GOATCOUNTER_PRIVACY}
         <p>If you turn on the music, your browser remembers that for the rest of your visit. Music never plays until you tap it.</p>
@@ -1881,6 +1906,8 @@ for _i, _c in enumerate(CARDS):
          class_description(_c),
          class_page(_i, _c), image=share(f"class-{_c['id']}"), image_alt=f"The {_c['name']}, {_c['role']} in BattleTown's {_c['hall']}")
 
+page("/vs/", "Fight me", "16 classes, quick fights, free to join. Minecraft Java.", VS_BODY, scripts=("/assets/js/vs.js",), canonical="/",
+     share_title="Fight me on BattleTown", image=share("modes"), image_alt="BattleTown: Duel, Free For All, Team Deathmatch and Last Alive")
 page("/quiz/", "Which Minecraft PvP class are you?", "Three taps to find your BattleTown class. 16 Minecraft PvP classes, one is you.", QUIZ_BODY,
      scripts=("/assets/js/quiz.js",), image=share("classes"), image_alt="BattleTown's 16 classes", share_title="Which class are you?")
 for _c in CARDS:
