@@ -19,7 +19,7 @@ X264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "28", "-tune", "film", "-p
 
 os.makedirs(OUT, exist_ok=True)
 for name in sys.argv[1:]:
-    folder = glob.glob(os.path.join(READY, "[0-9][0-9]-" + name))[0]
+    folder = next(d for box in (READY, READY.replace("READY", "PUBLISHED")) for d in glob.glob(os.path.join(box, "[0-9][0-9]-" + name)))
     results = json.load(open(os.path.join(folder, "results.json")))
     if not any(isinstance(r, dict) and r.get("live") for r in results.values()):
         sys.exit(name + " is not public yet: nothing done")
