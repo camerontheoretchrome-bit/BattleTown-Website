@@ -1822,7 +1822,7 @@ WHATS_NEW = [
         ("Slow connections", "Duelist's Dash, Lancer's lunge and Acrobat's Meteor go their full distance on a slow connection too."),
         ("Lancer", "Counterthrust now lunges its full 5 blocks for everyone. It was falling short."),
         ("New players", "After your first class, FIGHT NOW takes you straight to a match. Can't choose? It gives you a random class."),
-        ("First match", "Against bots, your first match lets you respawn."),
+        ("First match", "Against bots, your first match lets you respawn, and the bots are easy."),
         ("Discord", "<code>/discord</code> gives you the link."),
         ("Invite a friend", "<code>/friends</code>, then COPY INVITE LINK. Your friend sees who asked and how to join."),
         ("Website", "<a href=\"/quiz/\">Which class are you?</a> Three taps. Every class page now says how to beat that class."),
