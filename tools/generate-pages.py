@@ -1821,7 +1821,8 @@ WHATS_NEW = [
     ("2026-12-27", "Slow connections, first fights and invites", [
         ("Slow connections", "Duelist's Dash, Lancer's lunge and Acrobat's Meteor go their full distance on a slow connection too."),
         ("Lancer", "Counterthrust now lunges its full 5 blocks for everyone. It was falling short."),
-        ("New players", "After your first class, FIGHT NOW takes you straight to a match."),
+        ("New players", "After your first class, FIGHT NOW takes you straight to a match. Can't choose? It gives you a random class."),
+        ("First match", "Against bots, your first match lets you respawn."),
         ("Invite a friend", "<code>/friends</code>, then COPY INVITE LINK. Your friend sees who asked and how to join."),
         ("Website", "<a href=\"/quiz/\">Which class are you?</a> Three taps. Every class page now says how to beat that class."),
     ]),
