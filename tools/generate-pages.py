@@ -670,7 +670,7 @@ FAQ = [
     ("Is it pay-to-win?", "No. Nothing in the store changes a fight. XP Boosts only speed up rank XP, and BattleBucks buy cosmetics and Maps."),
     ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3 or newer, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
     ("What if nobody is online?", "You still get a match, in about 30 seconds. Bots fill the empty seats."),
-    ("Can I play with friends?", "Yes. Type <code>/friends</code> and press <strong>COPY INVITE LINK</strong> to bring one. Then team up with <code>/party</code> and queue together."),
+    ("Can I play with friends?", "Yes. Type <code>/friends</code> and press <strong>COPY INVITE LINK</strong> to bring one. Then team up with <code>/party</code>, or press <strong>DUEL</strong> to fight each other."),
     ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>."),
     ("Where is the server?", "In the United States, hosted by Bloom.host. Players in North America get the lowest ping. Your ping shows as bars next to BattleTown in Minecraft's server list."),
 ]
@@ -1818,10 +1818,11 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
-    ("2026-12-27", "Slow connections, first fights and invites", [
+    ("2026-12-27", "Duel a friend, first fights and invites", [
         ("Slow connections", "Duelist's Dash, Lancer's lunge and Acrobat's Meteor go their full distance on a slow connection too."),
         ("Lancer", "Counterthrust now lunges its full 5 blocks for everyone. It was falling short."),
         ("New players", "After your first class, FIGHT NOW takes you straight to a match. Can't choose? It gives you a random class."),
+        ("Duel a friend", "<code>/friends</code>, pick them, DUEL. First to 3, on an official Map. Just for fun: no Money or XP. A party of two can press DUEL too."),
         ("First match", "Against bots, your first match lets you respawn, and the bots are easy."),
         ("Discord", "<code>/discord</code> gives you the link."),
         ("Invite a friend", "<code>/friends</code>, then COPY INVITE LINK. Your friend sees who asked and how to join."),
