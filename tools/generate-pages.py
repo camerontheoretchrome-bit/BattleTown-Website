@@ -28,6 +28,8 @@ PLUGIN_SRC = os.path.expanduser("~/Documents/BattleTown-Plugin/src/main/java/me/
 RULES_JAVA = os.path.join(PLUGIN_SRC, "hub/rules/RulesDocuments.java")
 CLASS_CARDS_JAVA = os.path.join(PLUGIN_SRC, "classhall/ClassCards.java")
 CLASS_COMBOS_JAVA = os.path.join(PLUGIN_SRC, "classhall/ClassCombos.java")
+COUNTER_TIPS_JAVA = os.path.join(PLUGIN_SRC, "presentation/CounterTips.java")
+RATINGS_PY = os.path.expanduser("~/Documents/Minecraft/BattleTown/BattleTown-HQ/film-lab/classreel/ratings.py")
 CLASSES_YML = os.path.expanduser("~/Documents/BattleTown-Server/plugins/BattleTown/classes.yml")
 SITE_URL = "https://battletown.store"
 MAPS_YML = os.path.expanduser("~/Documents/BattleTown-Server/plugins/BattleTown/maps.yml")
@@ -152,8 +154,8 @@ def share_meta(image, alt):
   <meta name="twitter:image:alt" content="{html.escape(alt)}">"""
 
 
-def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_alt="BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store"):
-    if path not in ("/404", "/store/thanks/", "/player/"):
+def page(path, title, description, body, scripts=(), canonical=None, share_title=None, image=SOCIAL_CARD, image_alt="BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store"):
+    if path not in ("/404", "/store/thanks/", "/player/") and not canonical:
         PAGES.append(path)
     nav = "\n".join(f'        <a href="{href}">{label}</a>' for href, label in NAV)
     extra_scripts = "".join(f'  <script src="{asset(src)}"></script>\n' for src in scripts)
@@ -170,16 +172,16 @@ def page(path, title, description, body, scripts=(), image=SOCIAL_CARD, image_al
   <meta name="theme-color" content="#07070a">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{full_title}">
+  <meta property="og:title" content="{html.escape(share_title or full_title)}">
   <meta property="og:description" content="{html.escape(description)}">
   <meta property="og:image" content="{image}">{share_meta(image, image_alt)}
   <meta property="og:url" content="https://battletown.store{path}">
   <meta property="og:site_name" content="BattleTown">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@BattleTowntm">
-  <meta name="twitter:title" content="{full_title}">
+  <meta name="twitter:title" content="{html.escape(share_title or full_title)}">
   <meta name="twitter:description" content="{html.escape(description)}">
-{'' if path == '/404' else f'  <link rel="canonical" href="https://battletown.store{path}">'}
+{'' if path == '/404' else f'  <link rel="canonical" href="https://battletown.store{canonical or path}">'}
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/img/icon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
@@ -847,6 +849,7 @@ HOME = f"""    <section class="hero">
           <button class="rail-btn rail-next" type="button" aria-label="More classes"></button>
         </div>
         <div class="btn-row" style="justify-content: flex-start; margin-top: 8px">
+          <a class="btn" href="/quiz/">Which class are you?</a>
           <a class="btn btn-ghost" href="/classes/">Meet every class</a>
         </div>
       </div>
@@ -1006,6 +1009,7 @@ CLASSES_BODY = f"""    <section class="page-head">
         <span class="eyebrow">Choose your fighter</span>
         <h1>Classes</h1>
         <p class="lead">Sixteen classes in two halls. Walk into the <strong>Warriors Hall</strong> or the <strong>Mages Hall</strong> in the Hub and step on a class pad to pick one. Every class has its own weapons, armour and two abilities, and you can switch between matches.</p>
+        <div class="btn-row" style="justify-content: flex-start"><a class="btn" href="/quiz/">Which class are you?</a></div>
       </div>
     </section>
 
@@ -1022,6 +1026,87 @@ CLASSES_BODY = f"""    <section class="page-head">
       </div>
     </section>
 """
+
+# ---------------------------------------------------------------- Which class are you?
+# Three taps, one path to each class. (answer, class whose photo it shows, next question or class)
+QUIZ = {
+    "q": ("How do you start a fight?", [("Go straight in", "knight", "front"), ("Hit from far away", "ranger", "far"),
+                                   ("Trick them", "assassin", "trick"), ("Control the ground", "geomancer", "ground")]),
+    "front": ("Who for?", [("My team", "guardian", "team"), ("The win", "berserker", "solo")]),
+    "team": ("How do you help?", [("Protect them", "guardian", "guardian"), ("Lead them", "knight", "knight")]),
+    "solo": ("How do you win?", [("Pure rage", "berserker", "berserker"), ("One perfect charge", "lancer", "lancer")]),
+    "far": ("Who do you aim at?", [("One target", "ranger", "one"), ("All of them", "stormcaller", "many")]),
+    "one": ("Pick your weapon", [("A bow", "ranger", "ranger"), ("Dark magic", "necromancer", "necromancer")]),
+    "many": ("Pick your power", [("Fire", "pyromancer", "pyromancer"), ("Lightning", "stormcaller", "stormcaller")]),
+    "trick": ("How?", [("They never see me", "assassin", "unseen"), ("They fall for it", "duelist", "fooled")]),
+    "unseen": ("Where do you come from?", [("Right behind them", "assassin", "assassin"), ("The sky", "acrobat", "acrobat")]),
+    "fooled": ("What's the trap?", [("A fake me", "duelist", "duelist"), ("A cloud of poison", "alchemist", "alchemist")]),
+    "ground": ("Move them or lock them?", [("Move them", "poseidon", "move"), ("Lock them", "frostborn", "lock")]),
+    "move": ("With what?", [("Water", "poseidon", "poseidon"), ("Crystal walls", "geomancer", "geomancer")]),
+    "lock": ("What do you take away?", [("Their speed", "frostborn", "frostborn"), ("Their powers", "warden", "warden")]),
+}
+
+
+def quiz_steps():
+    ids = {c["id"] for c in CARDS}
+    ends = sorted(to for _, answers in QUIZ.values() for _, _, to in answers if to not in QUIZ)
+    assert ends == sorted(ids), "the quiz must reach every class exactly once"
+    out = []
+    for qid, (question, answers) in QUIZ.items():
+        links = "".join(
+            f'<a href="{"#" + to if to in QUIZ else f"/quiz/{to}/"}"><img src="/assets/img/photos/classes/{art}-hero-thumb.webp" alt="" width="640" height="360"'
+            f'{"" if qid == "q" else " loading=lazy"}><span>{html.escape(answer)}</span></a>' for answer, art, to in answers)
+        back = "" if qid == "q" else '<button class="btn btn-small btn-ghost quiz-back" type="button" data-quiz-back>‹ Back</button>'
+        out.append(f'        <div class="quiz-step" id="{qid}"><h2 tabindex="-1">{html.escape(question)}</h2><div class="quiz-answers">{links}</div>{back}</div>')
+    return "\n".join(out)
+
+
+QUIZ_BODY = f"""    <section class="page-head">
+      <div class="wrap reveal" style="text-align: center">
+        <h1>Which class are you?</h1>
+        <p class="lead" style="margin: 0 auto">Three taps.</p>
+      </div>
+    </section>
+
+    <section class="section-tight" style="padding-top: 0">
+      <div class="wrap" data-quiz>
+{quiz_steps()}
+      </div>
+    </section>
+"""
+
+
+def quiz_result(c):
+    views = class_views(c)
+    url = f"https://battletown.store/quiz/{c['id']}/"
+    words = f"I'm the {c['name']}. Which class are you?"
+    return f"""    <div data-quiz-result>
+    <section class="class-hero" style="--accent: {accent(c)}">
+      <img class="class-hero-img" {big(views[0][0])} sizes="100vw" alt="{html.escape(views[0][3])}" width="1920" height="1080" fetchpriority="high">
+      <div class="wrap class-hero-text reveal">
+        <p class="slide-hall quiz-mine">You're the</p>
+        <h1 class="slide-name">{c['name']}</h1>
+        <p class="slide-motto">{html.escape(c['tagline'])}</p>
+        <p class="slide-line">{html.escape(c['playstyle'])}</p>
+        <div class="btn-row quiz-friend" style="justify-content: flex-start"><a class="btn" href="/quiz/">Which class are you?</a></div>
+      </div>
+    </section>
+
+    <section class="section-tight" style="--accent: {accent(c)}">
+      <div class="wrap">
+        {class_facts_row(c)}
+        <div class="btn-row" style="justify-content: flex-start">
+          <a class="btn" href="/#join">Play the {c['name']}</a>
+          <button class="btn btn-ghost" type="button" data-share="{html.escape(words)}" hidden>Ask a friend</button>
+          <button class="btn btn-ghost" type="button" data-share-copy data-copy="{html.escape(words)} {url}">Copy for a friend</button>
+          <a class="btn btn-ghost" href="/classes/{c['id']}/">See the abilities</a>
+          <a class="btn btn-ghost quiz-mine" href="/quiz/">Try again</a>
+        </div>
+      </div>
+    </section>
+    </div>
+"""
+
 
 # ---------------------------------------------------------------- Modes page
 
@@ -1442,6 +1527,30 @@ def class_combos(c):
 COMBOS = parse_class_combos()
 
 
+def parse_counter_tips():
+    """The one tip the game gives you when a class beats you (CounterTips.java)."""
+    src = open(COUNTER_TIPS_JAVA).read()
+    return dict(re.findall(r'Map\.entry\("(\w+)", "([^"]+)"\)', src))
+
+
+def parse_ratings():
+    """BEST AT and WATCH OUT, word for word from the class card (HQ's ratings.py)."""
+    src = open(RATINGS_PY).read()
+    return {c: (good, bad) for c, good, bad in re.findall(r'"(\w+)":\s+\(\([\d, ]+\),\s+"([^"]+)",\s+"([^"]+)"\)', src)}
+
+
+COUNTER_TIPS = parse_counter_tips()
+RATINGS = parse_ratings()
+assert set(COUNTER_TIPS) == set(RATINGS) == {c["id"] for c in CARDS}, "a class has no tip or no ratings"
+
+
+def class_facts_row(c):
+    good, bad = RATINGS[c["id"]]
+    return (f'<ul class="quiz-facts reveal"><li><strong>Best at</strong>{html.escape(good)}</li>'
+            f'<li><strong>Watch out</strong>{html.escape(bad)}</li>'
+            f'<li><strong>How to beat the {c["name"]}</strong>{html.escape(COUNTER_TIPS[c["id"]])}</li></ul>')
+
+
 def class_page(i, c):
     prev_c, next_c = CARDS[i - 1], CARDS[(i + 1) % len(CARDS)]
     abilities = "".join(
@@ -1490,6 +1599,9 @@ def class_page(i, c):
             </div>
           </div>
         </div>
+
+        <h2 class="sr-only">Strengths and weaknesses</h2>
+        {class_facts_row(c)}
 
         <h2 class="reveal" style="margin-top: 48px">Up close</h2>
         <p class="lead reveal" style="margin-top: 0">The {c['name']}'s armour, weapons and class pad, as they stand in the {c['hall']}.</p>
@@ -1765,10 +1877,16 @@ page("/leaderboards/", "Leaderboards", "Live BattleTown leaderboards: Champions,
 page("/player/", "Player", "A BattleTown player's profile: rank, wins, kills, best classes and leaderboard places.", PLAYER_BODY,
      scripts=("/assets/js/stats.js",))
 for _i, _c in enumerate(CARDS):
-    page(f"/classes/{_c['id']}/", _c["name"],
+    page(f"/classes/{_c['id']}/", f"{_c['name']} · Minecraft PvP Class",
          class_description(_c),
          class_page(_i, _c), image=share(f"class-{_c['id']}"), image_alt=f"The {_c['name']}, {_c['role']} in BattleTown's {_c['hall']}")
 
+page("/quiz/", "Which Minecraft PvP class are you?", "Three taps to find your BattleTown class. 16 Minecraft PvP classes, one is you.", QUIZ_BODY,
+     scripts=("/assets/js/quiz.js",), image=share("classes"), image_alt="BattleTown's 16 classes", share_title="Which class are you?")
+for _c in CARDS:
+    page(f"/quiz/{_c['id']}/", f"{_c['name']} · Which class are you?", f"{_c['playstyle']} Three taps to find yours.", quiz_result(_c),
+         scripts=("/assets/js/quiz.js",), canonical="/quiz/", share_title=f"I'm the {_c['name']}. Which class are you?",
+         image=share(f"class-{_c['id']}"), image_alt=f"The {_c['name']} in BattleTown's {_c['hall']}")
 page("/classes/", "Classes", "Meet all 16 BattleTown classes: eight Warriors & Hunters and eight Mages & Specialists, each with its own weapons, armour and two abilities.", CLASSES_BODY, scripts=("/assets/js/classes.js",),
      image=share("classes"), image_alt="BattleTown's 16 classes")
 page("/modes/", "Game modes", "BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive.", MODES_BODY,
