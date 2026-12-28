@@ -1818,11 +1818,16 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
-    ("2026-12-27", "Duel a friend, first fights and invites", [
+    ("2026-12-28", "Duel a friend, and your own page", [
+        ("Duel a friend", "<code>/friends</code>, pick them, DUEL. First to 3, on an official Map. Just for fun: no Money or XP. A party of two can press DUEL too."),
+        ("Your page", "<code>/stats</code>, then COPY MY PAGE. Share your record with anyone."),
+        ("Alchemist", "The Cauldron has a new look. It boils in the color of your last flask."),
+        ("Queue", "Tells you when every Map is busy."),
+    ]),
+    ("2026-12-27", "First fights and invites", [
         ("Slow connections", "Duelist's Dash, Lancer's lunge and Acrobat's Meteor go their full distance on a slow connection too."),
         ("Lancer", "Counterthrust now lunges its full 5 blocks for everyone. It was falling short."),
         ("New players", "After your first class, FIGHT NOW takes you straight to a match. Can't choose? It gives you a random class."),
-        ("Duel a friend", "<code>/friends</code>, pick them, DUEL. First to 3, on an official Map. Just for fun: no Money or XP. A party of two can press DUEL too."),
         ("First match", "Against bots, your first match lets you respawn, and the bots are easy."),
         ("Discord", "<code>/discord</code> gives you the link."),
         ("Invite a friend", "<code>/friends</code>, then COPY INVITE LINK. Your friend sees who asked and how to join."),
