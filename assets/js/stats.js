@@ -611,7 +611,7 @@
       p.titles.forEach(function (t) { titles.appendChild(el("li", "", titleText(t))); });
       who.appendChild(titles);
     }
-    var share = el("button", "btn btn-small share-btn", "Copy profile link");
+    var share = el("button", "btn btn-small btn-ghost share-btn", "Copy profile link");
     share.type = "button";
     share.setAttribute("data-copy", location.origin + profileLink(p.name));
     share.addEventListener("click", function () {
@@ -626,6 +626,10 @@
         window.prompt("Copy this link:", link);
       });
     });
+    var fight = el("a", "btn btn-small share-btn", "Fight " + p.name);
+    fight.href = "/vs/?" + encodeURIComponent(p.name);
+    who.appendChild(fight);
+    who.appendChild(document.createTextNode(" "));
     who.appendChild(share);
 
     head.appendChild(who);
