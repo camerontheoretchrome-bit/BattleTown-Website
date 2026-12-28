@@ -9,6 +9,7 @@ The public website at **https://battletown.store**, served by GitHub Pages from 
 | `/` | `index.html` | Logo, `play.battletown.store` with a copy button, Java 26.3 or newer, alpha date, Discord |
 | `/classes/` | `classes/index.html` | The 16 classes |
 | `/quiz/`, `/quiz/<class>/` | `quiz/` + `assets/js/quiz.js` | Which class are you? Three taps; each result has its own link preview. Questions: `QUIZ` in the generator |
+| `/join/`, `/play/`, `/discord/` | Short addresses to say in a video. They only send you on. |
 | `/vs/?NAME` | A player's invite. The game's COPY INVITE LINK makes it. |
 | `/modes/` | `modes/index.html` | Duel, Free For All, Team Deathmatch, Last Alive |
 | `/maps/` | `maps/index.html` | Official Maps, building your own Map, Map sizes |

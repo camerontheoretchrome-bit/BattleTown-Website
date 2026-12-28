@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to join · BattleTown</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Class-based PvP for Minecraft Java. Join at play.battletown.store.">
+  <meta property="og:title" content="How to join · BattleTown">
+  <meta property="og:description" content="Class-based PvP for Minecraft Java. Join at play.battletown.store.">
+  <meta property="og:image" content="https://battletown.store/assets/img/share/home.jpg">
+  <meta property="og:image:secure_url" content="https://battletown.store/assets/img/share/home.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store">
+  <meta name="twitter:image" content="https://battletown.store/assets/img/share/home.jpg">
+  <meta name="twitter:image:alt" content="BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta http-equiv="refresh" content="1; url=/#join">
+  <style>body{background:#07070a;color:#fff;font:18px system-ui;display:grid;place-items:center;min-height:90vh}a{color:#F5B82E}</style>
+</head>
+<body><a href="/#join">How to join</a>
+  <script>
+    var BT_TAGS = (location.search.match(/[?&]utm_\w+=[\w.%+-]*/g) || []).join("");
+    window.goatcounter = {
+      path: "/play/", title: "How to join · BattleTown",
+      referrer: function (r) { r = r.split("/", 3).join("/"); return r === location.origin ? "" : r && r + "/"; },
+      no_onload: BT_TAGS !== location.search
+    };
+    function BT_count() {
+      var g = window.goatcounter;
+      if (!g.no_onload || !g.filter || g.filter()) { return; }
+      if (document.hidden) { document.addEventListener("visibilitychange", BT_count, { once: true }); return; }
+      navigator.sendBeacon(g.url().split("&").filter(function (part) { return /(^|\?)(p|t|r|s|b|rnd)=/.test(part); }).join("&") +
+        (BT_TAGS && "&q=" + encodeURIComponent("?" + BT_TAGS.slice(1))));
+    }
+  </script>
+  <script data-goatcounter="https://battletown.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="BT_count()"></script>
+
+<script>setTimeout(function(){location.replace("/#join")},400)</script></body>
+</html>

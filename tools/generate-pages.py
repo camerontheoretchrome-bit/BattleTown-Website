@@ -1823,6 +1823,7 @@ WHATS_NEW = [
         ("Lancer", "Counterthrust now lunges its full 5 blocks for everyone. It was falling short."),
         ("New players", "After your first class, FIGHT NOW takes you straight to a match. Can't choose? It gives you a random class."),
         ("First match", "Against bots, your first match lets you respawn."),
+        ("Discord", "<code>/discord</code> gives you the link."),
         ("Invite a friend", "<code>/friends</code>, then COPY INVITE LINK. Your friend sees who asked and how to join."),
         ("Website", "<a href=\"/quiz/\">Which class are you?</a> Three taps. Every class page now says how to beat that class."),
     ]),
@@ -1934,11 +1935,11 @@ for _c in CARDS:
     page(f"/quiz/{_c['id']}/", f"{_c['name']} · Which class are you?", f"{_c['playstyle']} Three taps to find yours.", quiz_result(_c),
          scripts=("/assets/js/quiz.js",), canonical="/quiz/", share_title=f"I'm the {_c['name']}. Which class are you?",
          image=share(f"class-{_c['id']}"), image_alt=f"The {_c['name']} in BattleTown's {_c['hall']}")
-page("/classes/", "Classes", "Meet all 16 BattleTown classes: eight Warriors & Hunters and eight Mages & Specialists, each with its own weapons, armour and two abilities.", CLASSES_BODY, scripts=("/assets/js/classes.js",),
+page("/classes/", "Minecraft PvP classes", "Meet all 16 BattleTown classes: eight Warriors & Hunters and eight Mages & Specialists, each with its own weapons, armour and two abilities.", CLASSES_BODY, scripts=("/assets/js/classes.js",),
      image=share("classes"), image_alt="BattleTown's 16 classes")
-page("/modes/", "Game modes", "BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive.", MODES_BODY,
+page("/modes/", "Minecraft PvP game modes", "Four Minecraft PvP modes: Duel, Free For All, Team Deathmatch and Last Alive. Free to play on BattleTown.", MODES_BODY,
      image=share("modes"), image_alt="BattleTown game modes: Duel, Free For All, Team Deathmatch and Last Alive")
-page("/maps/", "Maps", "BattleTown's official Maps, and how to build your own Map and get it into public matches.", MAPS_BODY,
+page("/maps/", "Minecraft PvP Maps", "BattleTown's official Maps, and how to build your own Map and get it into public matches.", MAPS_BODY,
      image=share("maps"), image_alt="BattleTown's official Maps")
 page("/store/", "Store", "The BattleTown store: BattleBucks, XP Boosts, Class Collections and bundles, with checkout by Tebex.", STORE_BODY, scripts=("/assets/js/store.js",),
      image=share("store"), image_alt="The BattleTown store")
@@ -1947,6 +1948,31 @@ page("/whats-new/", "What's new", "What's new on the BattleTown Minecraft server
      image=share("modes"), image_alt="What's new on BattleTown")
 page("/rules/", "Rules & Terms", "BattleTown Server Rules, Terms of Service and Privacy Policy.", RULES_BODY)
 page("/404", "Page not found", "This page doesn't exist. Head back to BattleTown: class-based PvP for Minecraft Java.", NOT_FOUND)
+# Addresses easy to say in a video: battletown.store/discord. Not in the sitemap; each only sends you on.
+for _short, (_to, _name) in {"join": ("/#join", "How to join"), "play": ("/#join", "How to join"), "discord": (DISCORD, "Discord")}.items():
+    os.makedirs(os.path.join(SITE, _short), exist_ok=True)
+    with open(os.path.join(SITE, _short, "index.html"), "w") as f:
+        f.write(f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{_name} · BattleTown</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Class-based PvP for Minecraft Java. Join at {ADDRESS}.">
+  <meta property="og:title" content="{_name} · BattleTown">
+  <meta property="og:description" content="Class-based PvP for Minecraft Java. Join at {ADDRESS}.">
+  <meta property="og:image" content="{SOCIAL_CARD}">{share_meta(SOCIAL_CARD, "BattleTown: class-based PvP arenas for Minecraft Java. play.battletown.store")}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta http-equiv="refresh" content="1; url={_to}">
+  <style>body{{background:#07070a;color:#fff;font:18px system-ui;display:grid;place-items:center;min-height:90vh}}a{{color:#F5B82E}}</style>
+</head>
+<body><a href="{_to}">{_name}</a>
+{goatcounter_tag(f"/{_short}/", f"{_name} · BattleTown")}
+<script>setTimeout(function(){{location.replace("{_to}")}},400)</script></body>
+</html>
+""")
+
 # What tools/make-share-cards.py draws: each card names its photo by (group, name) as tools/photo-picks.json does,
 # so the card script can build from the full-size raw shot. Kept in tools/, not served.
 SHARE_SPEC = {
