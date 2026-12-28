@@ -716,6 +716,23 @@ window.BT_PAUSED = (function () { try { return localStorage.getItem("bt-motion-p
   }
 })();
 
+// Phones: the game is on a computer, so the address needs sending there (AirDrop, Messages, an email to yourself).
+(function () {
+  "use strict";
+  if (!navigator.share || !window.matchMedia("(hover: none) and (pointer: coarse)").matches) { return; }
+  document.querySelectorAll("[data-send-pc]").forEach(function (button) {
+    button.hidden = false;
+    button.addEventListener("click", function () {
+      var invite = location.pathname.indexOf("/vs/") === 0;
+      navigator.share({
+        title: "BattleTown",
+        text: "Minecraft Java server: play.battletown.store",
+        url: invite ? location.href : location.origin + "/#join"
+      }).catch(function () { /* closed the sheet */ });
+    });
+  });
+})();
+
 // Deferred backgrounds: <div data-bg-style="background-image: ..."> gets its style when it comes near the screen.
 (function () {
   "use strict";

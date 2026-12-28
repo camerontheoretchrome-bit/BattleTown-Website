@@ -246,7 +246,8 @@ def ip_box():
     return f"""<div class="ip-box">
           <code>{ADDRESS}</code>
           <button class="copy-btn" type="button" data-copy="{ADDRESS}" aria-label="Copy the server address">Copy</button>
-        </div>"""
+        </div>
+        <button class="btn btn-ghost send-pc" type="button" data-send-pc hidden>Send to my computer</button>"""
 
 
 # ---------------------------------------------------------------- Classes
@@ -686,7 +687,13 @@ def watch_frame(name, label):
     base = "/assets/video/" + name
     if not os.path.exists(os.path.join(SITE, base.lstrip("/") + "-720.mp4")):
         return ""
-    return f"""<figure class="watch-frame reveal">
+    about = json.load(open(os.path.join(SITE, base.lstrip("/") + ".json")))
+    schema = json.dumps({"@context": "https://schema.org", "@type": "VideoObject", "name": about["title"],
+                         "description": f"The {name.title()}'s abilities in a BattleTown fight. Class-based PvP for Minecraft Java.",
+                         "thumbnailUrl": SITE_URL + base + "-poster.webp", "uploadDate": about["date"],
+                         "duration": f"PT{about['seconds']}S", "contentUrl": SITE_URL + base + "-1080.mp4"}, ensure_ascii=False)
+    return f"""<script type="application/ld+json">{schema}</script>
+        <figure class="watch-frame reveal">
           <video data-watch muted playsinline loop preload="none" width="1920" height="1080"
             poster="{asset(base + "-poster.webp")}" data-hd="{asset(base + "-1080.mp4")}" data-sd="{asset(base + "-720.mp4")}"
             aria-label="{label}"></video>

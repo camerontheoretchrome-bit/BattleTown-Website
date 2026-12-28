@@ -28,4 +28,10 @@ for name in sys.argv[1:]:
     subprocess.run(ff + X264 + ["-b:a", "112k", os.path.join(OUT, name + "-1080.mp4")], check=True)
     subprocess.run(ff + ["-vf", "scale=1280:720:flags=lanczos"] + X264 + ["-b:a", "96k", os.path.join(OUT, name + "-720.mp4")], check=True)
     Image.open(os.path.join(folder, name + "-wide-cover.jpg")).convert("RGB").save(os.path.join(OUT, name + "-poster.webp"), quality=80)
+    seconds = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src], capture_output=True, text=True, check=True).stdout
+    public = [r for r in results.values() if isinstance(r, dict) and r.get("live")]
+    title = next(w for r in results.values() if isinstance(r, dict) for w in r.get("was") or [] if w)
+    # What Google's video search is told.
+    json.dump({"title": title, "date": min(r["scheduled_for"] for r in public)[:10], "seconds": round(float(seconds))},
+              open(os.path.join(OUT, name + ".json"), "w"), ensure_ascii=False)
     print(name, *["%.1f MB" % (os.path.getsize(p) / 1e6) for p in sorted(glob.glob(os.path.join(OUT, name + "-*.mp4")))])
