@@ -668,17 +668,31 @@ FAQ = [
     ("Do I need mods?", "No. The BattleTown resource pack downloads when you join. Performance mods (Sodium, Lithium, Iris), Simple Voice Chat, and the Lunar, Feather and LabyMod clients are allowed. Mods that give an advantage are not."),
     ("Is it pay-to-win?", "No. Nothing in the store changes a fight. XP Boosts only speed up rank XP, and BattleBucks buy cosmetics and Maps."),
     ("When can I play?", "Now — BattleTown is in public alpha. Add <code>play.battletown.store</code> in Minecraft Java 26.3 or newer, accept the resource pack, and jump in. Join the <a href=\"https://discord.gg/trSB8HCrTM\">Discord</a> for news and friends."),
-    ("Can I play with friends?", "Yes. Add friends with <code>/friends</code>, team up with <code>/party</code>, and queue together."),
+    ("What if nobody is online?", "You still get a match, in about 30 seconds. Bots fill the empty seats."),
+    ("Can I play with friends?", "Yes. Type <code>/friends</code> and press <strong>COPY INVITE LINK</strong> to bring one. Then team up with <code>/party</code> and queue together."),
     ("How old do I have to be?", "13 or older. Under 18s need a parent or guardian to agree to the <a href=\"/rules/#terms\">Terms</a>."),
     ("Where is the server?", "In the United States, hosted by Bloom.host. Players in North America get the lowest ping. Your ping shows as bars next to BattleTown in Minecraft's server list."),
 ]
 
 
 
-# Homepage match video. Off until a FINAL showcase cut is approved for the site (the 16 Dec Knight cut was a
-# work in progress and came down the same day). Recipe and rules: tools/VIDEO.md. To switch on, point this at a dict:
-# {"eyebrow", "title", "lead", "poster", "hd", "sd", "label", "note", "class_url", "class_name"}.
-WATCH_VIDEO = None
+# Homepage video: a class showcase that Cameron approved for posting and that is already public (28 Dec). None turns it off.
+# Recipe and rules: tools/VIDEO.md.
+WATCH_VIDEO = {"title": "See it", "class": "acrobat", "class_name": "Acrobat"}
+
+
+def watch_frame(name, label):
+    """One class's showcase (tools/class-video.py), or nothing if that class's video isn't on the site yet."""
+    base = "/assets/video/" + name
+    if not os.path.exists(os.path.join(SITE, base.lstrip("/") + "-720.mp4")):
+        return ""
+    return f"""<figure class="watch-frame reveal">
+          <video data-watch muted playsinline loop preload="none" width="1920" height="1080"
+            poster="{asset(base + "-poster.webp")}" data-hd="{asset(base + "-1080.mp4")}" data-sd="{asset(base + "-720.mp4")}"
+            aria-label="{label}"></video>
+          <button class="watch-play" type="button" aria-label="Play the video" hidden><span></span></button>
+          <button class="watch-sound" type="button" aria-pressed="false">Sound on</button>
+        </figure>"""
 
 
 def watch_section():
@@ -688,22 +702,11 @@ def watch_section():
     return f"""
     <section class="section watch" id="watch">
       <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">{v["eyebrow"]}</span>
-          <h2>{v["title"]}</h2>
-          <p class="lead">{v["lead"]}</p>
-        </div>
-        <figure class="watch-frame reveal">
-          <video data-watch muted playsinline loop preload="none" width="1920" height="1080"
-            poster="{asset(v["poster"])}" data-hd="{asset(v["hd"])}" data-sd="{asset(v["sd"])}"
-            aria-label="{v["label"]}"></video>
-          <button class="watch-play" type="button" aria-label="Play the video" hidden><span></span></button>
-          <button class="watch-sound" type="button" aria-pressed="false">Sound on</button>
-        </figure>
-        <p class="watch-note reveal">{v["note"]}</p>
+        <h2 class="sr-only">{v["title"]}</h2>
+        {watch_frame(v["class"], "The " + v["class_name"] + " in a fight")}
         <div class="btn-row reveal">
-          <a class="btn" href="#join">Play it yourself</a>
-          <a class="btn btn-ghost" href="{v["class_url"]}">Meet the {v["class_name"]}</a>
+          <a class="btn" href="/quiz/">Which class are you?</a>
+          <a class="btn btn-ghost" href="/classes/{v["class"]}/">Meet the {v["class_name"]}</a>
         </div>
       </div>
     </section>
@@ -829,7 +832,7 @@ HOME = f"""    <section class="hero">
         </div>
         <div class="join-address reveal">
           {ip_box()}
-          <p>You'll land in the Hub. Step onto a platform in the Battle Plaza and your first match starts.</p>
+          <p>You'll land in the Hub. Pick a class, press FIGHT NOW, and your first match starts.</p>
         </div>
       </div>
     </section>
@@ -1628,6 +1631,8 @@ def class_page(i, c):
         <h2 class="sr-only">Strengths and weaknesses</h2>
         {class_facts_row(c)}
 
+        {watch_frame(c["id"], "The " + c["name"] + " in a fight")}
+
         <h2 class="reveal" style="margin-top: 48px">Up close</h2>
         <p class="lead reveal" style="margin-top: 0">The {c['name']}'s armour, weapons and class pad, as they stand in the {c['hall']}.</p>
         <div class="gallery">
@@ -1806,6 +1811,13 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
+    ("2026-12-27", "Slow connections, first fights and invites", [
+        ("Slow connections", "Duelist's Dash, Lancer's lunge and Acrobat's Meteor go their full distance on a slow connection too."),
+        ("Lancer", "Counterthrust now lunges its full 5 blocks for everyone. It was falling short."),
+        ("New players", "After your first class, FIGHT NOW takes you straight to a match."),
+        ("Invite a friend", "<code>/friends</code>, then COPY INVITE LINK. Your friend sees who asked and how to join."),
+        ("Website", "<a href=\"/quiz/\">Which class are you?</a> Three taps. Every class page now says how to beat that class."),
+    ]),
     ("2026-12-27", "Results, tests and fixes", [
         ("Winning kill", "Now counts in Free For All and Team Deathmatch results."),
         ("TAB", "First place is on top."),

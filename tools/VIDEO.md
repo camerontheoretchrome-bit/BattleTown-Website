@@ -27,3 +27,8 @@ Avoid frames where the cut's own gold "payoff" border is on screen if the page f
 - Nothing downloads until the section scrolls near; 1080p for screens >= 1400 device px, 720p for phones and Save-Data.
 - Plays muted while >= 35% on screen, pauses off screen; reduced motion gets a play button instead.
 - "Sound on" unmutes and pauses the site soundtrack (events `bt:quiet` / `bt:music`).
+
+## Class showcases (28 Dec 2026)
+- `python3 tools/class-video.py <class>` then `generate-pages.py`: the video appears on that class's page. It refuses a class whose video isn't public yet.
+- The homepage plays the Acrobat (`WATCH_VIDEO`). Every showcase ends on "Which class are you?", so the button under it is the quiz.
+- No "test bots" line (Cameron, 13 Dec), and never call the fighters real players.

@@ -1,0 +1,31 @@
+"""Puts a class's showcase on its page. Only for a video that is already public (BattleTown Art/POSTS/READY/NN-class/results.json says live).
+
+    python3 tools/class-video.py acrobat warden        encodes assets/video/<class>-1080.mp4, -720.mp4 and the poster
+    python3 tools/generate-pages.py                    the page finds them by name
+"""
+import glob
+import json
+import os
+import subprocess
+import sys
+
+from PIL import Image
+
+SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+READY = os.path.join(os.path.dirname(SITE), "BattleTown Art/POSTS/READY")
+OUT = os.path.join(SITE, "assets/video")
+X264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "28", "-tune", "film", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "30",
+        "-c:a", "aac", "-movflags", "+faststart"]
+
+os.makedirs(OUT, exist_ok=True)
+for name in sys.argv[1:]:
+    folder = glob.glob(os.path.join(READY, "[0-9][0-9]-" + name))[0]
+    results = json.load(open(os.path.join(folder, "results.json")))
+    if not any(isinstance(r, dict) and r.get("live") for r in results.values()):
+        sys.exit(name + " is not public yet: nothing done")
+    src = os.path.join(folder, name + "-wide.mp4")
+    ff = ["nice", "-n", "10", "ffmpeg", "-v", "error", "-y", "-i", src]
+    subprocess.run(ff + X264 + ["-b:a", "112k", os.path.join(OUT, name + "-1080.mp4")], check=True)
+    subprocess.run(ff + ["-vf", "scale=1280:720:flags=lanczos"] + X264 + ["-b:a", "96k", os.path.join(OUT, name + "-720.mp4")], check=True)
+    Image.open(os.path.join(folder, name + "-wide-cover.jpg")).convert("RGB").save(os.path.join(OUT, name + "-poster.webp"), quality=80)
+    print(name, *["%.1f MB" % (os.path.getsize(p) / 1e6) for p in sorted(glob.glob(os.path.join(OUT, name + "-*.mp4")))])
