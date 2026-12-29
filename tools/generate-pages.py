@@ -1818,6 +1818,12 @@ NOT_FOUND = """    <script>
 # Player-facing notes for updates that are LIVE on the server (each one shipped in a BattleTown-Bloom-Updates kit).
 # Newest first. Add an entry when a kit with player-visible changes ships.
 WHATS_NEW = [
+    ("2026-12-29", "Necromancer, parties and loading", [
+        ("Necromancer", "Works the same in every mode. Kills give Souls, you keep them until you die, and 2 Souls let you rise, once a match. A Duel no longer gives a free rise."),
+        ("Parties", "Lose connection in a match and you stay in your party while your spot is held."),
+        ("Loading", "Shows how much of the game has downloaded."),
+        ("Ignore", "Now covers Duel offers, rematches and Respect."),
+    ]),
     ("2026-12-28", "Duel a friend, and your own page", [
         ("Duel a friend", "<code>/friends</code>, pick them, DUEL. First to 3, on an official Map. Just for fun: no Money or XP. A party of two can press DUEL too."),
         ("Your page", "<code>/stats</code>, then COPY MY PAGE. Share your record with anyone."),
