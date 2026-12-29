@@ -747,7 +747,7 @@ def features():
 JOIN_STEPS = [
     ("1", "Open Minecraft Java", "On a computer, play <strong>Java Edition 26.3 or newer</strong>. Bedrock isn't supported."),
     ("2", "Add the server", "Go to <strong>Multiplayer → Add Server</strong> and type the address below."),
-    ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. It's about 28 MB. No mods needed."),
+    ("3", "Accept the pack", "Say yes to the BattleTown resource pack when you join. It's about 24 MB. No mods needed."),
 ]
 
 
